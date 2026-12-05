@@ -1,404 +1,225 @@
-const video = document.getElementById('video-player');
-const playerStage = document.getElementById('player-stage');
-const playPauseBtn = document.getElementById('play-pause-btn');
-const prevBtn = document.getElementById('prev-btn');
-const nextBtn = document.getElementById('next-btn');
-const muteBtn = document.getElementById('mute-btn');
-const volumeSlider = document.getElementById('volume-slider');
-const seekBar = document.getElementById('seek-bar');
-const currentTimeEl = document.getElementById('current-time');
-const durationTimeEl = document.getElementById('duration-time');
-const loopBtn = document.getElementById('loop-btn');
-const autoAdvanceBtn = document.getElementById('autoadvance-btn');
-const speedSelect = document.getElementById('speed-select');
-const filterSelect = document.getElementById('filter-select');
-const subtitleInput = document.getElementById('subtitle-input');
-const ccBtn = document.getElementById('cc-btn');
-const pipBtn = document.getElementById('pip-btn');
-const fullscreenBtn = document.getElementById('fullscreen-btn');
-const toggleAmbientBtn = document.getElementById('toggle-ambient-btn');
-const ambientColorInput = document.getElementById('ambient-color');
-const toggleShortcutsBtn = document.getElementById('toggle-shortcuts-btn');
-const closeShortcutsBtn = document.getElementById('close-shortcuts-btn');
-const shortcutsModal = document.getElementById('shortcuts-modal');
-const playlistListEl = document.getElementById('playlist-list');
-const playlistCountEl = document.getElementById('playlist-count');
-const addVideoForm = document.getElementById('add-video-form');
-const newTitleInput = document.getElementById('new-title');
-const newUrlInput = document.getElementById('new-url');
-const osdToast = document.getElementById('osd-toast');
+document.getElementById('appMain').innerHTML =
+  '<div id="audioBar" class="box" style="display:none;"><p id="audioName" style="color:#fae696;">Playing</p><audio id="player" controls loop style="width:100%;height:36px;"></audio></div>' +
+  '<section id="tab-welcome" class="tab active">' +
+    '<div class="hero">' +
+      '<img src="MMCC-3D-Pyramid-Emblem-Cutout.png" alt="Crest" style="width:110px;height:110px;object-fit:contain;margin-bottom:10px;" onerror="this.style.display=\'none\'" />' +
+      '<h1>WELCOME TO M\'M™ HOTELS .inc</h1>' +
+      '<div style="font-size:0.76rem;color:#d4af37;letter-spacing:1.5px;margin-bottom:10px;">13-DEPARTMENT COUNTRY CLUB.INC ® · MEVUNAI MOMENT™ ESTATE</div>' +
+      '<p style="max-width:620px;margin:0 auto 14px;">Private Sovereign Hospitality, Haute Couture Atelier, High Jewelry &amp; Horology, Private Aviation, Superyacht Marina, and 13 curated estate divisions—saved offline in your browser.</p>' +
+      '<div class="grid" style="text-align:left;margin-top:12px;">' +
+        '<div class="box" style="margin:0;"><h2>🎬 Suite Cinema &amp; VIP Pass</h2><p>3 video screens + 3D Pyramid Crest VIP Pass.</p><button class="btn gold" onclick="showTab(\'suite\')">Open Suite ➔</button></div>' +
+        '<div class="box" style="margin:0;"><h2>✒️ 24K Gold Watermarker</h2><p>Stamp any photo with your 24K gold crest.</p><button class="btn gold" onclick="showTab(\'stamp\')">Open Stamp ➔</button></div>' +
+        '<div class="box" style="margin:0;"><h2>🏛️ 13 Sovereign Departments</h2><p>Swap &amp; save custom photos offline.</p><button class="btn gold" onclick="showTab(\'depts\')">Explore Depts ➔</button></div>' +
+        '<div class="box" style="margin:0;"><h2>💬 Private Lounge Chat</h2><p>Code-gated local &amp; live member salon.</p><button class="btn gold" onclick="showTab(\'chat\')">Enter Chat ➔</button></div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="box" style="text-align:center;">' +
+      '<h2>🖼️ Sovereign Wallpaper &amp; 💾 Suite Backup</h2>' +
+      '<div style="display:flex;gap:8px;max-width:540px;margin:0 auto;flex-wrap:wrap;">' +
+        '<label class="btn gold" style="flex:1;">📷 Wallpaper<input type="file" accept="image/*" hidden onchange="setWp(this)" /></label>' +
+        '<button class="btn" style="flex:1;" onclick="resetWp()">↺ Default Bg</button>' +
+        '<button class="btn gold" style="flex:1;" onclick="exportSuiteJson()">⬇ Backup JSON</button>' +
+        '<label class="btn" style="flex:1;">⬆ Restore JSON<input type="file" accept=".json,application/json" hidden onchange="importSuiteJson(this)" /></label>' +
+      '</div>' +
+    '</div>' +
+  '</section>' +
+  '<section id="tab-suite" class="tab">' +
+    '<div class="box"><h2>🎬 3 Sovereign Video Screens</h2><div class="grid">' +
+      '<div><p>Screen 01 · Royal Lobby</p><video id="v1" controls loop playsinline></video><label class="btn gold" style="margin-top:6px;">Load Video<input type="file" accept="video/*" hidden onchange="loadVid(1,this)" /></label></div>' +
+      '<div><p>Screen 02 · Jewelry Vitrine</p><video id="v2" controls loop playsinline></video><label class="btn gold" style="margin-top:6px;">Load Video<input type="file" accept="video/*" hidden onchange="loadVid(2,this)" /></label></div>' +
+      '<div><p>Screen 03 · Jet &amp; Yacht</p><video id="v3" controls loop playsinline></video><label class="btn gold" style="margin-top:6px;">Load Video<input type="file" accept="video/*" hidden onchange="loadVid(3,this)" /></label></div>' +
+    '</div></div>' +
+    '<div class="box"><h2>🪪 VIP Suite Pass (Auto-Saved Offline)</h2>' +
+      '<input type="text" id="guestName" value="SOVEREIGN VIP GUEST" oninput="saveAndDrawPass()" />' +
+      '<input type="text" id="suiteNo" value="SUITE N° 404 · ROYAL PENTHOUSE" oninput="saveAndDrawPass()" />' +
+      '<canvas id="passCanvas" width="640" height="320"></canvas>' +
+      '<button class="btn gold" style="margin-top:8px;" onclick="dlCanvas(\'passCanvas\',\'VIP-Pass.png\')">⬇ Download Pass PNG</button>' +
+    '</div>' +
+  '</section>' +
+  '<section id="tab-stamp" class="tab">' +
+    '<div class="box"><h2>✒️ 24K Gold Watermarker</h2>' +
+      '<input type="text" id="stampText" value="13-DEPARTMENT COUNTRY CLUB.INC ®" oninput="renderStamp()" />' +
+      '<label class="btn gold" style="margin-bottom:8px;">📷 Choose Photo<input type="file" accept="image/*" hidden onchange="loadStamp(this)" /></label>' +
+      '<canvas id="stampCanvas" width="640" height="380"></canvas>' +
+      '<button class="btn gold" style="margin-top:8px;" onclick="dlCanvas(\'stampCanvas\',\'MMCC-24K.png\')">⬇ Download Stamped PNG</button>' +
+    '</div>' +
+  '</section>' +
+  '<section id="tab-depts" class="tab">' +
+    '<div class="box">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap;"><h2 style="margin:0;">🏛️ 13-Department Country Club.inc ®</h2><button class="pill" onclick="resetDeptPhotos()">↺ Reset Photos</button></div>' +
+      '<p>Swapped photos save automatically offline in your browser.</p>' +
+      '<div id="deptGrid" class="grid"></div>' +
+    '</div>' +
+  '</section>' +
+  '<section id="tab-chat" class="tab">' +
+    '<div id="chatGate" class="box" style="text-align:center;">' +
+      '<h2>🔐 Private Member Lounge Chat</h2><p>Enter 4-Digit Chat Code (Default: 1325)</p>' +
+      '<input type="password" id="chatCodeInput" maxlength="4" placeholder="1325" style="max-width:200px;text-align:center;letter-spacing:6px;margin:0 auto 10px;display:block;" />' +
+      '<button class="btn gold" style="max-width:200px;margin:0 auto;" onclick="unlockChat()">Unlock Lounge Chat ➔</button>' +
+    '</div>' +
+    '<div id="chatRoom" class="box" style="display:none;">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:6px;flex-wrap:wrap;">' +
+        '<h2 style="margin:0;">💬 Private Lounge Salon</h2>' +
+        '<div style="display:flex;gap:5px;flex-wrap:wrap;"><button id="fbSyncBtn" class="pill" onclick="configureFirebase()">🌐 Live Sync</button><button class="pill gold" onclick="exportChatTxt()">⬇ .TXT</button><button class="pill" onclick="setChatCode()">🔑 Code</button><button class="pill" onclick="clearChat()">🗑 Clear</button><button class="pill" onclick="lockChat()">🔒 Lock</button></div>' +
+      '</div>' +
+      '<div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px;">' +
+        '<button class="pill gold ch-btn" onclick="switchChannel(\'Royal-Lobby\',this)">#Royal-Lobby</button>' +
+        '<button class="pill ch-btn" onclick="switchChannel(\'Aviation-Marina\',this)">#Aviation-Marina</button>' +
+        '<button class="pill ch-btn" onclick="switchChannel(\'Haute-Couture\',this)">#Haute-Couture</button>' +
+        '<button class="pill ch-btn" onclick="switchChannel(\'High-Jewelry\',this)">#High-Jewelry</button>' +
+      '</div>' +
+      '<div id="pinnedBanner" style="display:none;background:#0a3324;border:1px solid #d4af37;border-radius:8px;padding:7px 10px;margin-bottom:8px;font-size:0.75rem;color:#fae696;"></div>' +
+      '<div id="chatLog" class="chat-log"></div>' +
+      '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;">' +
+        '<button class="pill" onclick="sendQuick(\'🥂 Champagne Service requested to Suite.\')">🥂 Champagne</button>' +
+        '<button class="pill" onclick="sendQuick(\'🚁 Helipad Charter &amp; Flight Prep requested.\')">🚁 Helipad</button>' +
+        '<button class="pill" onclick="sendQuick(\'🚘 Chauffeur &amp; Valet Dispatch requested.\')">🚘 Valet</button>' +
+        '<button class="pill" onclick="sendQuick(\'🏛️ Private Salon Table Reservation requested.\')">🏛️ Salon</button>' +
+      '</div>' +
+      '<input type="text" id="chatAlias" value="SOVEREIGN MEMBER" placeholder="Your Member Alias" />' +
+      '<div style="display:flex;gap:6px;align-items:center;">' +
+        '<label class="btn" style="width:auto;padding:8px 10px;">📷<input type="file" accept="image/*" hidden onchange="sendChatPhoto(this)" /></label>' +
+        '<button id="recBtn" class="btn" style="width:auto;padding:8px 10px;" onclick="toggleVoiceRec()">🎙️</button>' +
+        '<input type="text" id="chatMsgInput" placeholder="Write a private lounge note..." style="margin:0;" onkeydown="if(event.key===\'Enter\')sendChatMsg()" />' +
+        '<button class="btn gold" style="width:auto;padding:8px 14px;" onclick="sendChatMsg()">Send ➔</button>' +
+      '</div>' +
+    '</div>' +
+  '</section>';
 
-let playlist = [
-  {
-    title: 'Big Buck Bunny (Sample)',
-    url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4'
-  },
-  {
-    title: 'Elephants Dream (Sample)',
-    url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4'
-  },
-  {
-    title: 'Tears of Steel (Sample)',
-    url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4'
-  }
-];
+var suitePin = localStorage.getItem('mmcc_pin') || '1325', enteredPin = '';
+var introTimer = null, chimeAudio = new Audio(), customChime = '', audioDB = null;
+var crestImg = new Image();
+crestImg.onload = function() { drawPass(); };
+crestImg.src = 'MMCC-3D-Pyramid-Emblem-Cutout.png';
+if (localStorage.getItem('mmcc_vip_guest') !== null) document.getElementById('guestName').value = localStorage.getItem('mmcc_vip_guest');
+if (localStorage.getItem('mmcc_vip_suite') !== null) document.getElementById('suiteNo').value = localStorage.getItem('mmcc_vip_suite');
 
-let currentIndex = 0;
-let autoAdvance = true;
-let subtitlesEnabled = false;
-let activeTrackUrl = null;
-let toastTimer = null;
-
-function showToast(msg) {
-  osdToast.textContent = msg;
-  osdToast.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => osdToast.classList.remove('show'), 1400);
-}
-
-function formatTime(sec) {
-  if (!Number.isFinite(sec)) return '0:00';
-  const m = Math.floor(sec / 60);
-  const s = Math.floor(sec % 60);
-  return `${m}:${s < 10 ? '0' : ''}${s}`;
-}
-
-function loadVideo(index, autoplay = true) {
-  if (playlist.length === 0) return;
-  currentIndex = (index + playlist.length) % playlist.length;
-  const item = playlist[currentIndex];
-  video.src = item.url;
-  video.playbackRate = parseFloat(speedSelect.value);
-  renderPlaylist();
-  if (autoplay) {
-    video.play().catch(() => {});
-  }
-}
-
-function renderPlaylist() {
-  playlistListEl.innerHTML = '';
-  playlistCountEl.textContent = `${playlist.length} Video${playlist.length === 1 ? '' : 's'}`;
-
-  playlist.forEach((item, idx) => {
-    const li = document.createElement('li');
-    li.className = `playlist-item ${idx === currentIndex ? 'active' : ''}`;
-    li.innerHTML = `
-      <div class="item-meta">
-        <span class="item-title">${idx + 1}. ${item.title}</span>
-        <span class="item-url">${item.url}</span>
-      </div>
-      <div class="item-actions">
-        <button type="button" class="mini-btn" data-action="up" data-idx="${idx}">Up</button>
-        <button type="button" class="mini-btn" data-action="down" data-idx="${idx}">Down</button>
-        <button type="button" class="mini-btn" data-action="remove" data-idx="${idx}">Remove</button>
-      </div>
-    `;
-
-    li.addEventListener('click', (e) => {
-      if (e.target.dataset.action) return;
-      loadVideo(idx, true);
-    });
-
-    playlistListEl.appendChild(li);
-  });
-}
-
-playlistListEl.addEventListener('click', (e) => {
-  const action = e.target.dataset.action;
-  if (!action) return;
-  const idx = Number(e.target.dataset.idx);
-
-  if (action === 'up' && idx > 0) {
-    [playlist[idx - 1], playlist[idx]] = [playlist[idx], playlist[idx - 1]];
-    if (currentIndex === idx) currentIndex--;
-    else if (currentIndex === idx - 1) currentIndex++;
-    renderPlaylist();
-  } else if (action === 'down' && idx < playlist.length - 1) {
-    [playlist[idx + 1], playlist[idx]] = [playlist[idx], playlist[idx + 1]];
-    if (currentIndex === idx) currentIndex++;
-    else if (currentIndex === idx + 1) currentIndex--;
-    renderPlaylist();
-  } else if (action === 'remove') {
-    playlist.splice(idx, 1);
-    if (playlist.length === 0) {
-      video.removeAttribute('src');
-      video.load();
-    } else if (idx <= currentIndex) {
-      currentIndex = Math.max(0, currentIndex - 1);
-      loadVideo(currentIndex, false);
-    }
-    renderPlaylist();
-  }
-});
-
-addVideoForm.addEventListener('submit', (e) => {
-  e.preventDefault();
-  const title = newTitleInput.value.trim();
-  const url = newUrlInput.value.trim();
-  if (!title || !url) return;
-  playlist.push({ title, url });
-  newTitleInput.value = '';
-  newUrlInput.value = '';
-  renderPlaylist();
-  showToast(`Added: ${title}`);
-  if (playlist.length === 1) {
-    loadVideo(0, true);
-  }
-});
-
-function togglePlay() {
-  if (video.paused) {
-    video.play().catch(() => {});
-  } else {
-    video.pause();
-  }
-}
-
-playPauseBtn.addEventListener('click', togglePlay);
-prevBtn.addEventListener('click', () => loadVideo(currentIndex - 1, true));
-nextBtn.addEventListener('click', () => loadVideo(currentIndex + 1, true));
-
-video.addEventListener('play', () => {
-  playPauseBtn.textContent = 'Pause';
-});
-
-video.addEventListener('pause', () => {
-  playPauseBtn.textContent = 'Play';
-});
-
-video.addEventListener('loadedmetadata', () => {
-  durationTimeEl.textContent = formatTime(video.duration);
-  seekBar.value = 0;
-});
-
-video.addEventListener('timeupdate', () => {
-  currentTimeEl.textContent = formatTime(video.currentTime);
-  if (video.duration) {
-    seekBar.value = (video.currentTime / video.duration) * 100;
-  }
-});
-
-video.addEventListener('ended', () => {
-  if (!video.loop && autoAdvance && playlist.length > 1) {
-    loadVideo(currentIndex + 1, true);
-  }
-});
-
-seekBar.addEventListener('input', () => {
-  if (video.duration) {
-    video.currentTime = (seekBar.value / 100) * video.duration;
-  }
-});
-
-function toggleMute() {
-  video.muted = !video.muted;
-  muteBtn.textContent = video.muted ? 'Unmute' : 'Mute';
-  muteBtn.classList.toggle('active', video.muted);
-  showToast(video.muted ? 'Muted' : `Volume: ${Math.round(video.volume * 100)}%`);
-}
-
-muteBtn.addEventListener('click', toggleMute);
-
-volumeSlider.addEventListener('input', () => {
-  video.volume = parseFloat(volumeSlider.value);
-  video.muted = video.volume === 0;
-  muteBtn.textContent = video.muted ? 'Unmute' : 'Mute';
-  muteBtn.classList.toggle('active', video.muted);
-});
-
-function toggleLoop() {
-  video.loop = !video.loop;
-  loopBtn.textContent = `Loop: ${video.loop ? 'On' : 'Off'}`;
-  loopBtn.classList.toggle('active', video.loop);
-  showToast(`Loop ${video.loop ? 'Enabled' : 'Disabled'}`);
-}
-
-loopBtn.addEventListener('click', toggleLoop);
-
-function toggleAutoAdvance() {
-  autoAdvance = !autoAdvance;
-  autoAdvanceBtn.textContent = `Auto-Next: ${autoAdvance ? 'On' : 'Off'}`;
-  autoAdvanceBtn.classList.toggle('active', autoAdvance);
-  showToast(`Auto-Advance ${autoAdvance ? 'On' : 'Off'}`);
-}
-
-autoAdvanceBtn.addEventListener('click', toggleAutoAdvance);
-
-speedSelect.addEventListener('change', () => {
-  video.playbackRate = parseFloat(speedSelect.value);
-  showToast(`Speed: ${video.playbackRate}x`);
-});
-
-filterSelect.addEventListener('change', () => {
-  video.className = '';
-  if (filterSelect.value !== 'none') {
-    video.classList.add(`filter-${filterSelect.value}`);
-  }
-  showToast(`Filter: ${filterSelect.options[filterSelect.selectedIndex].text}`);
-});
-
-function srtToVtt(srtText) {
-  const vttBody = srtText
-    .replace(/+/g, '')
-    .replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g, '$1.$2');
-  return `WEBVTT
-
-${vttBody}`;
-}
-
-subtitleInput.addEventListener('change', (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    let content = reader.result;
-    if (file.name.toLowerCase().endsWith('.srt')) {
-      content = srtToVtt(content);
-    }
-    if (activeTrackUrl) URL.revokeObjectURL(activeTrackUrl);
-    const blob = new Blob([content], { type: 'text/vtt' });
-    activeTrackUrl = URL.createObjectURL(blob);
-
-    Array.from(video.querySelectorAll('track')).forEach((t) => t.remove());
-    const track = document.createElement('track');
-    track.kind = 'subtitles';
-    track.label = file.name;
-    track.srclang = 'en';
-    track.src = activeTrackUrl;
-    track.default = true;
-    video.appendChild(track);
-
-    subtitlesEnabled = true;
-    setTimeout(() => {
-      if (video.textTracks[0]) {
-        video.textTracks[0].mode = 'showing';
-      }
-    }, 50);
-
-    ccBtn.disabled = false;
-    ccBtn.textContent = 'CC: On';
-    ccBtn.classList.add('active');
-    showToast(`Loaded subtitles: ${file.name}`);
+var dbReq = indexedDB.open('MMCC_AudioVault', 1);
+dbReq.onupgradeneeded = function(e) { e.target.result.createObjectStore('songs'); };
+dbReq.onsuccess = function(e) {
+  audioDB = e.target.result;
+  audioDB.transaction('songs', 'readonly').objectStore('songs').get('intro_song').onsuccess = function(ev) {
+    if (ev.target.result) customChime = URL.createObjectURL(ev.target.result);
   };
-  reader.readAsText(file);
-});
+};
 
-function toggleSubtitles() {
-  if (ccBtn.disabled || !video.textTracks[0]) return;
-  subtitlesEnabled = !subtitlesEnabled;
-  video.textTracks[0].mode = subtitlesEnabled ? 'showing' : 'hidden';
-  ccBtn.textContent = `CC: ${subtitlesEnabled ? 'On' : 'Off'}`;
-  ccBtn.classList.toggle('active', subtitlesEnabled);
-  showToast(`Subtitles ${subtitlesEnabled ? 'On' : 'Off'}`);
+function updateDots() {
+  var s = '';
+  for (var i = 0; i < 4; i++) s += (i < enteredPin.length ? '● ' : '○ ');
+  document.getElementById('pinDots').textContent = s.trim();
 }
-
-ccBtn.addEventListener('click', toggleSubtitles);
-
-async function togglePiP() {
+function pressPin(d) {
+  if (enteredPin.length >= 4) return;
+  enteredPin += d; updateDots();
+  if (enteredPin.length === 4) {
+    if (enteredPin === suitePin) {
+      setTimeout(function() {
+        document.getElementById('lockScreen').classList.add('hidden');
+        enteredPin = ''; updateDots();
+        startIntro();
+      }, 150);
+    } else { alert('Wrong PIN (Default: ' + suitePin + ')'); enteredPin = ''; updateDots(); }
+  }
+}
+function backPin() { enteredPin = enteredPin.slice(0, -1); updateDots(); }
+function lockApp() {
+  closeIntro();
+  if (typeof lockChat === 'function') lockChat();
+  enteredPin = ''; updateDots();
+  document.getElementById('lockScreen').classList.remove('hidden');
+}
+function setCustomPin() {
+  if (prompt('Current 4-digit PIN:') !== suitePin) return alert('Incorrect PIN');
+  var n = prompt('New 4-digit PIN:');
+  if (n && n.length === 4 && !isNaN(n)) { suitePin = n; localStorage.setItem('mmcc_pin', n); alert('PIN updated to ' + n); }
+}
+function playDefaultChime() {
   try {
-    if (document.pictureInPictureElement) {
-      await document.exitPictureInPicture();
-    } else if (document.pictureInPictureEnabled) {
-      await video.requestPictureInPicture();
+    var ctx = new (window.AudioContext || window.webkitAudioContext)();
+    for (var i = 0; i < 3; i++) {
+      var osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.type = 'sine'; osc.frequency.setValueAtTime(261.63 * (i + 1), ctx.currentTime + i * 0.25);
+      gain.gain.setValueAtTime(0.08, ctx.currentTime + i * 0.25);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.25 + 1.5);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + i * 0.25); osc.stop(ctx.currentTime + i * 0.25 + 1.6);
     }
-  } catch (err) {
-    showToast('PiP unavailable for this video');
-  }
+  } catch (e) {}
 }
-
-pipBtn.addEventListener('click', togglePiP);
-
-function toggleFullscreen() {
-  if (!document.fullscreenElement) {
-    playerStage.requestFullscreen().catch(() => {});
-  } else {
-    document.exitFullscreen().catch(() => {});
-  }
+function startIntro() {
+  clearInterval(introTimer);
+  document.getElementById('introScreen').classList.remove('hidden');
+  document.getElementById('introFill').style.width = '0%';
+  if (customChime) { chimeAudio.src = customChime; chimeAudio.currentTime = 0; chimeAudio.play().catch(function(){}); }
+  else { playDefaultChime(); }
+  var el = 0;
+  introTimer = setInterval(function() {
+    el += 0.25;
+    document.getElementById('introFill').style.width = Math.min(100, (el / 15) * 100) + '%';
+    document.getElementById('introTimer').textContent = 'Sovereign Welcome Sequence · ' + Math.max(0, Math.ceil(15 - el)) + 's';
+    if (el >= 15) closeIntro();
+  }, 250);
 }
-
-fullscreenBtn.addEventListener('click', toggleFullscreen);
-
-function toggleAmbient() {
-  const isOn = document.body.classList.toggle('ambient-on');
-  toggleAmbientBtn.textContent = `Theater Lights: ${isOn ? 'ON' : 'OFF'}`;
-  toggleAmbientBtn.classList.toggle('active', isOn);
+function closeIntro() { clearInterval(introTimer); chimeAudio.pause(); document.getElementById('introScreen').classList.add('hidden'); }
+function swapChime(inp) {
+  var f = inp.files.item(0); if (!f) return;
+  customChime = URL.createObjectURL(f); chimeAudio.src = customChime; chimeAudio.play().catch(function(){});
+  if (audioDB) audioDB.transaction('songs', 'readwrite').objectStore('songs').put(f, 'intro_song');
 }
-
-toggleAmbientBtn.addEventListener('click', toggleAmbient);
-
-ambientColorInput.addEventListener('input', (e) => {
-  document.documentElement.style.setProperty('--ambient-color', e.target.value);
-});
-
-toggleShortcutsBtn.addEventListener('click', () => {
-  shortcutsModal.classList.toggle('hidden');
-});
-
-closeShortcutsBtn.addEventListener('click', () => {
-  shortcutsModal.classList.add('hidden');
-});
-
-document.addEventListener('keydown', (e) => {
-  if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
-
-  switch (e.key.toLowerCase()) {
-    case ' ':
-    case 'k':
-      e.preventDefault();
-      togglePlay();
-      break;
-    case 'm':
-      toggleMute();
-      break;
-    case 'f':
-      toggleFullscreen();
-      break;
-    case 'i':
-      togglePiP();
-      break;
-    case 'l':
-      toggleLoop();
-      break;
-    case 'a':
-      toggleAutoAdvance();
-      break;
-    case 'c':
-      toggleSubtitles();
-      break;
-    case 't':
-      toggleAmbient();
-      break;
-    case 'n':
-      loadVideo(currentIndex + 1, true);
-      break;
-    case 'p':
-      loadVideo(currentIndex - 1, true);
-      break;
-    case 'arrowleft':
-      video.currentTime = Math.max(0, video.currentTime - 5);
-      showToast('-5s');
-      break;
-    case 'arrowright':
-      video.currentTime = Math.min(video.duration || 0, video.currentTime + 5);
-      showToast('+5s');
-      break;
-    case 'arrowup':
-      e.preventDefault();
-      video.volume = Math.min(1, +(video.volume + 0.05).toFixed(2));
-      volumeSlider.value = video.volume;
-      video.muted = false;
-      showToast(`Volume: ${Math.round(video.volume * 100)}%`);
-      break;
-    case 'arrowdown':
-      e.preventDefault();
-      video.volume = Math.max(0, +(video.volume - 0.05).toFixed(2));
-      volumeSlider.value = video.volume;
-      showToast(`Volume: ${Math.round(video.volume * 100)}%`);
-      break;
-    case '?':
-      shortcutsModal.classList.toggle('hidden');
-      break;
-  }
-});
-
-loadVideo(0, false);
+function resetChime() {
+  chimeAudio.pause(); customChime = '';
+  if (audioDB) audioDB.transaction('songs', 'readwrite').objectStore('songs').delete('intro_song');
+  playDefaultChime(); alert('Intro song reset to default chime.');
+}
+function showTab(t) {
+  document.querySelectorAll('.tab').forEach(function(el) { el.classList.remove('active'); });
+  document.querySelectorAll('nav button').forEach(function(el) { el.classList.remove('active'); });
+  document.getElementById('tab-' + t).classList.add('active');
+  document.getElementById('btn-' + t).classList.add('active');
+  if (t === 'chat' && typeof renderChat === 'function' && chatUnlocked) renderChat();
+}
+function playAudio(inp) {
+  var f = inp.files.item(0); if (!f) return;
+  document.getElementById('audioBar').style.display = 'block';
+  document.getElementById('audioName').textContent = '🎵 ' + f.name;
+  var p = document.getElementById('player'); p.src = URL.createObjectURL(f); p.play();
+}
+function loadVid(n, inp) { var f = inp.files.item(0); if (!f) return; var v = document.getElementById('v' + n); v.src = URL.createObjectURL(f); v.play(); }
+function saveAndDrawPass() {
+  localStorage.setItem('mmcc_vip_guest', document.getElementById('guestName').value);
+  localStorage.setItem('mmcc_vip_suite', document.getElementById('suiteNo').value);
+  drawPass();
+}
+function drawPass() {
+  var c = document.getElementById('passCanvas'), ctx = c.getContext('2d');
+  ctx.fillStyle = '#051f15'; ctx.fillRect(0, 0, c.width, c.height);
+  ctx.strokeStyle = '#d4af37'; ctx.lineWidth = 4; ctx.strokeRect(12, 12, c.width - 24, c.height - 24);
+  if (crestImg.complete && crestImg.naturalWidth > 0) ctx.drawImage(crestImg, c.width - 175, 42, 135, 135);
+  ctx.fillStyle = '#fae696'; ctx.font = 'bold 21px Georgia'; ctx.fillText("M'M™ HOTELS .inc · VIP SUITE PASS", 32, 58);
+  ctx.fillStyle = '#fbf7ee'; ctx.font = '16px Georgia';
+  ctx.fillText('GUEST: ' + document.getElementById('guestName').value.toUpperCase(), 32, 130);
+  ctx.fillText('SUITE: ' + document.getElementById('suiteNo').value.toUpperCase(), 32, 175);
+  ctx.fillStyle = '#d4af37'; ctx.font = '13px Georgia'; ctx.fillText('13-DEPARTMENT COUNTRY CLUB.INC ®', 32, 275);
+}
+var stampImg = null;
+function loadStamp(inp) { var f = inp.files.item(0); if (!f) return; var img = new Image(); img.onload = function() { stampImg = img; renderStamp(); }; img.src = URL.createObjectURL(f); }
+function renderStamp() {
+  var c = document.getElementById('stampCanvas'), ctx = c.getContext('2d');
+  if (stampImg) { c.width = stampImg.naturalWidth; c.height = stampImg.naturalHeight; ctx.drawImage(stampImg, 0, 0); }
+  else { ctx.fillStyle = '#051f15'; ctx.fillRect(0, 0, c.width, c.height); }
+  var sz = Math.max(20, Math.round(c.width * 0.042));
+  ctx.font = 'bold ' + sz + 'px Georgia'; ctx.fillStyle = '#fae696'; ctx.textAlign = 'center';
+  ctx.shadowColor = '#000'; ctx.shadowBlur = 8;
+  ctx.fillText(document.getElementById('stampText').value, c.width / 2, c.height - sz);
+}
+function dlCanvas(id, name) { var a = document.createElement('a'); a.download = name; a.href = document.getElementById(id).toDataURL('image/png'); a.click(); }
+function loadWp() {
+  var w = localStorage.getItem('mmcc_wp');
+  document.body.style.background = w ? 'linear-gradient(rgba(3,19,13,0.8),rgba(3,19,13,0.9)), url(' + w + ') center/cover fixed' : '#03130d';
+}
+function setWp(inp) {
+  var f = inp.files.item(0); if (!f) return;
+  var r = new FileReader(); r.onload = function(e) { try { localStorage.setItem('mmcc_wp', e.target.result); loadWp(); } catch (err) { alert('Image too large.'); } }; r.readAsDataURL(f);
+}
+function resetWp() { localStorage.removeItem('mmcc_wp'); loadWp(); }
+loadWp(); drawPass(); renderStamp();
