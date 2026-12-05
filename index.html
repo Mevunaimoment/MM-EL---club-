@@ -49,7 +49,6 @@
       <button class="key" style="font-size:0.7rem;" onclick="setCustomPin()">SET</button><button class="key" onclick="pressPin('0')">0</button><button class="key" onclick="backPin()">⌫</button>
     </div>
   </div>
-
   <div id="introScreen" class="overlay hidden" style="z-index:950;">
     <img src="MMCC-3D-Pyramid-Emblem-Cutout.png" alt="Crest" style="width:120px;height:120px;object-fit:contain;margin-bottom:12px;" onerror="this.style.display='none'" />
     <div style="font-size:1.3rem;color:#fae696;font-weight:bold;letter-spacing:2px;">M'M™ HOTELS .inc</div>
@@ -61,7 +60,6 @@
       <label class="btn">🔔 Swap Chime<input type="file" accept="audio/*" hidden onchange="swapChime(this)" /></label>
     </div>
   </div>
-
   <header>
     <div style="display:flex;align-items:center;gap:8px;">
       <img src="MMCC-3D-Pyramid-Emblem-Cutout.png" alt="Crest" style="width:36px;height:36px;object-fit:contain;" onerror="this.style.display='none'" />
@@ -73,10 +71,8 @@
       <button class="pill" onclick="lockApp()">🔐 Lock</button>
     </div>
   </header>
-
   <main>
     <div id="audioBar" class="box" style="display:none;"><p id="audioName" style="color:#fae696;">Playing</p><audio id="player" controls loop style="width:100%;height:36px;"></audio></div>
-
     <section id="tab-suite" class="tab active">
       <div class="box">
         <h2>🎬 3 Sovereign Video Screens</h2>
@@ -94,7 +90,6 @@
         <button class="btn gold" style="margin-top:8px;" onclick="dlCanvas('passCanvas','VIP-Pass.png')">⬇ Download Pass PNG</button>
       </div>
     </section>
-
     <section id="tab-stamp" class="tab">
       <div class="box">
         <h2>✒️ 24K Gold Watermarker</h2>
@@ -104,18 +99,15 @@
         <button class="btn gold" style="margin-top:8px;" onclick="dlCanvas('stampCanvas','MMCC-24K.png')">⬇ Download Stamped PNG</button>
       </div>
     </section>
-
     <section id="tab-depts" class="tab">
       <div class="box"><h2>🏛️ 13-Department Country Club.inc ®</h2><div id="deptGrid" class="grid"></div></div>
     </section>
   </main>
-
   <nav>
     <button id="btn-suite" class="active" onclick="showTab('suite')">🎬 Suite &amp; Pass</button>
     <button id="btn-stamp" onclick="showTab('stamp')">✒️ 24K Stamp</button>
     <button id="btn-depts" onclick="showTab('depts')">🏛️ 13 Departments</button>
   </nav>
-
   <script>
     var suitePin = localStorage.getItem('mmcc_pin') || '1325', enteredPin = '';
     var introTimer = null, chimeAudio = new Audio(), customChime = '';
@@ -141,3 +133,113 @@
         } else { alert('Wrong PIN (Default: ' + suitePin + ')'); enteredPin = ''; updateDots(); }
       }
     }
+    function backPin() { enteredPin = enteredPin.slice(0, -1); updateDots(); }
+    function lockApp() { closeIntro(); enteredPin = ''; updateDots(); document.getElementById('lockScreen').classList.remove('hidden'); }
+    function setCustomPin() {
+      if (prompt('Current 4-digit PIN:') !== suitePin) return alert('Incorrect PIN');
+      var n = prompt('New 4-digit PIN:');
+      if (n && n.length === 4 && !isNaN(n)) { suitePin = n; localStorage.setItem('mmcc_pin', n); alert('PIN updated to ' + n); }
+    }
+    function playDefaultChime() {
+      try {
+        var ctx = new (window.AudioContext || window.webkitAudioContext)();
+        for (var i = 0; i < 3; i++) {
+          var osc = ctx.createOscillator(), gain = ctx.createGain();
+          osc.type = 'sine'; osc.frequency.setValueAtTime(261.63 * (i + 1), ctx.currentTime + i * 0.25);
+          gain.gain.setValueAtTime(0.08, ctx.currentTime + i * 0.25);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.25 + 1.5);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.25); osc.stop(ctx.currentTime + i * 0.25 + 1.6);
+        }
+      } catch (e) {}
+    }
+    function startIntro() {
+      clearInterval(introTimer);
+      document.getElementById('introScreen').classList.remove('hidden');
+      document.getElementById('introFill').style.width = '0%';
+      if (customChime) { chimeAudio.src = customChime; chimeAudio.currentTime = 0; chimeAudio.play().catch(function(){}); }
+      else { playDefaultChime(); }
+      var el = 0;
+      introTimer = setInterval(function() {
+        el += 0.25;
+        document.getElementById('introFill').style.width = Math.min(100, (el / 15) * 100) + '%';
+        document.getElementById('introTimer').textContent = 'Sovereign Welcome Sequence · ' + Math.max(0, Math.ceil(15 - el)) + 's';
+        if (el >= 15) closeIntro();
+      }, 250);
+    }
+    function closeIntro() { clearInterval(introTimer); chimeAudio.pause(); document.getElementById('introScreen').classList.add('hidden'); }
+    function swapChime(inp) {
+      var f = inp.files.item(0); if (!f) return;
+      customChime = URL.createObjectURL(f); chimeAudio.src = customChime; chimeAudio.play().catch(function(){});
+    }
+    function showTab(t) {
+      document.querySelectorAll('.tab').forEach(function(el) { el.classList.remove('active'); });
+      document.querySelectorAll('nav button').forEach(function(el) { el.classList.remove('active'); });
+      document.getElementById('tab-' + t).classList.add('active');
+      document.getElementById('btn-' + t).classList.add('active');
+    }
+    function playAudio(inp) {
+      var f = inp.files.item(0); if (!f) return;
+      document.getElementById('audioBar').style.display = 'block';
+      document.getElementById('audioName').textContent = '🎵 ' + f.name;
+      var p = document.getElementById('player'); p.src = URL.createObjectURL(f); p.play();
+    }
+    function loadVid(n, inp) {
+      var f = inp.files.item(0); if (!f) return;
+      var v = document.getElementById('v' + n); v.src = URL.createObjectURL(f); v.play();
+    }
+    function drawPass() {
+      var c = document.getElementById('passCanvas'), ctx = c.getContext('2d');
+      ctx.fillStyle = '#051f15'; ctx.fillRect(0, 0, c.width, c.height);
+      ctx.strokeStyle = '#d4af37'; ctx.lineWidth = 4; ctx.strokeRect(12, 12, c.width - 24, c.height - 24);
+      if (crestImg.complete && crestImg.naturalWidth > 0) ctx.drawImage(crestImg, c.width - 175, 42, 135, 135);
+      ctx.fillStyle = '#fae696'; ctx.font = 'bold 21px Georgia'; ctx.fillText("M'M™ HOTELS .inc · VIP SUITE PASS", 32, 58);
+      ctx.fillStyle = '#fbf7ee'; ctx.font = '16px Georgia';
+      ctx.fillText('GUEST: ' + document.getElementById('guestName').value.toUpperCase(), 32, 130);
+      ctx.fillText('SUITE: ' + document.getElementById('suiteNo').value.toUpperCase(), 32, 175);
+      ctx.fillStyle = '#d4af37'; ctx.font = '13px Georgia'; ctx.fillText('13-DEPARTMENT COUNTRY CLUB.INC ®', 32, 275);
+    }
+    var stampImg = null;
+    function loadStamp(inp) {
+      var f = inp.files.item(0); if (!f) return;
+      var img = new Image(); img.onload = function() { stampImg = img; renderStamp(); }; img.src = URL.createObjectURL(f);
+    }
+    function renderStamp() {
+      var c = document.getElementById('stampCanvas'), ctx = c.getContext('2d');
+      if (stampImg) { c.width = stampImg.naturalWidth; c.height = stampImg.naturalHeight; ctx.drawImage(stampImg, 0, 0); }
+      else { ctx.fillStyle = '#051f15'; ctx.fillRect(0, 0, c.width, c.height); }
+      var sz = Math.max(20, Math.round(c.width * 0.042));
+      ctx.font = 'bold ' + sz + 'px Georgia'; ctx.fillStyle = '#fae696'; ctx.textAlign = 'center';
+      ctx.shadowColor = '#000'; ctx.shadowBlur = 8;
+      ctx.fillText(document.getElementById('stampText').value, c.width / 2, c.height - sz);
+    }
+    function dlCanvas(id, name) { var a = document.createElement('a'); a.download = name; a.href = document.getElementById(id).toDataURL('image/png'); a.click(); }
+    var depts = [
+      { t: '01 · Sovereign Flagship', img: 'QR-3D-Emblem-Flagship-Couture-Square.png' },
+      { t: '02 · Haute Couture & Bags', img: 'QR-3D-Emblem-Clothing-Bags-Square.png' },
+      { t: "03 · M'M™ Home Interior", img: 'MMCC-3D-Pyramid-Emblem-Cutout.png' },
+      { t: "04 · M'M™ HOTELS .inc", img: 'QR-3D-Emblem-Flagship-Couture-VIP-Card.png' },
+      { t: '05 · High Jewelry', img: 'MMCC-3D-Pyramid-Emblem-Cutout.png' },
+      { t: '06 · Private Aviation', img: 'QR-3D-Emblem-RA109-Portal-Square.png' },
+      { t: '07 · Superyacht Marina', img: 'QR-3D-Emblem-RA109-Portal-VIP-Card.png' },
+      { t: '08 · Exotic Garage', img: 'MMCC-3D-Pyramid-Emblem-Cutout.png' },
+      { t: '09 · Royal Culinary', img: 'MMCC-3D-Pyramid-Emblem-Cutout.png' },
+      { t: '10 · Wellness Spa', img: 'MMCC-3D-Pyramid-Emblem-Cutout.png' },
+      { t: '11 · RA 109 Portal & Art', img: 'QR-3D-Emblem-RA109-Portal-Square.png' },
+      { t: '12 · Sovereign Vault', img: 'QR-3D-Emblem-Clothing-Bags-VIP-Card.png' },
+      { t: '13 · VIP Concierge', img: 'QR-3D-Emblem-Flagship-Couture-VIP-Card.png' }
+    ];
+    var g = document.getElementById('deptGrid');
+    depts.forEach(function(item) {
+      var card = document.createElement('div'); card.className = 'box'; card.style.margin = '0';
+      var p = document.createElement('p'); p.style.color = '#fae696'; p.style.fontWeight = 'bold'; p.textContent = item.t;
+      var img = document.createElement('img'); img.className = 'prev'; img.src = item.img; img.style.marginBottom = '8px';
+      var lbl = document.createElement('label'); lbl.className = 'btn'; lbl.textContent = '📷 Swap Photo';
+      var inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.hidden = true;
+      inp.onchange = function() { if (inp.files.item(0)) img.src = URL.createObjectURL(inp.files.item(0)); };
+      lbl.appendChild(inp); card.appendChild(p); card.appendChild(img); card.appendChild(lbl); g.appendChild(card);
+    });
+    drawPass(); renderStamp();
+  </script>
+</body>
+</html>
