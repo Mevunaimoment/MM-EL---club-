@@ -1,17 +1,19 @@
-var CACHE_NAME = 'mmcc-hotels-offline-v1';
+var CACHE_NAME = 'mmcc-atelier-offline-v1';
 var ASSETS = new Array(
   './',
   './index.html',
-  './app.js',
-  './chat.js',
+  './manifest.json',
+  './chat-widget.js',
+  './estate-hub.js',
   './whatsapp-e2ee.js',
-  './MMCC-3D-Pyramid-Emblem-Cutout.png',
-  './QR-3D-Emblem-Flagship-Couture-Square.png',
-  './QR-3D-Emblem-Clothing-Bags-Square.png',
-  './QR-3D-Emblem-Flagship-Couture-VIP-Card.png',
-  './QR-3D-Emblem-RA109-Portal-Square.png',
-  './QR-3D-Emblem-RA109-Portal-VIP-Card.png',
-  './QR-3D-Emblem-Clothing-Bags-VIP-Card.png'
+  './emblem.png',
+  './estate-wallpaper.jpg',
+  './atelier-icon.png',
+  './fleet-icon.png',
+  './mascot-icon.png',
+  './master-icon.png',
+  './icon-192.png',
+  './icon-512.png'
 );
 
 self.addEventListener('install', function(e) {
