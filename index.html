@@ -2,1269 +2,142 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>M'M™ HOTELS .inc | Sovereign Suite, Cinema, Media Vault & Folders</title>
-  <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#03130d" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>M'M™ HOTELS .inc · 13-Department Country Club.inc ®</title>
   <style>
-    :root {
-      --bg-deep: #03130d;
-      --emerald-card: rgba(7, 34, 24, 0.92);
-      --crimson: #660d1e;
-      --crimson-dark: #3b0510;
-      --gold: #d4af37;
-      --gold-bright: #fae696;
-      --gold-dark: #946f14;
-      --text-main: #fbf7ee;
-      --text-muted: #cbbd99;
-      --border-gold: 1px solid rgba(212, 175, 55, 0.52);
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Georgia', serif; }
-
-    body {
-      background: radial-gradient(circle at top, #0d4530 0%, #041710 60%, #020a07 100%);
-      color: var(--text-main);
-      min-height: 100vh;
-      padding-bottom: 88px;
-      overflow-x: hidden;
-    }
-
-    /* 15-SECOND SPLASH INTRO OVERLAY */
-    #splashIntro {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      background: radial-gradient(circle at center, #0e4a33 0%, #041810 55%, #010805 100%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 24px;
-      transition: opacity 0.65s ease, visibility 0.65s ease;
-    }
-    #splashIntro.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
-
-    .pyramid-crest {
-      width: 120px;
-      height: 120px;
-      margin-bottom: 18px;
-      filter: drop-shadow(0 0 24px rgba(212, 175, 55, 0.65));
-      animation: floatCrest 3s ease-in-out infinite;
-    }
-    @keyframes floatCrest {
-      0%, 100% { transform: translateY(0px) scale(1); }
-      50% { transform: translateY(-8px) scale(1.03); }
-    }
-
-    .intro-title {
-      font-size: 1.5rem;
-      font-weight: bold;
-      letter-spacing: 2px;
-      background: linear-gradient(90deg, var(--gold-bright), var(--gold), var(--gold-bright));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      margin-bottom: 6px;
-    }
-    .intro-sub {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      letter-spacing: 1.4px;
-      margin-bottom: 18px;
-    }
-    .progress-track {
-      width: min(320px, 84vw);
-      height: 6px;
-      background: rgba(255,255,255,0.12);
-      border-radius: 999px;
-      overflow: hidden;
-      border: 1px solid rgba(212, 175, 55, 0.45);
-      margin-bottom: 10px;
-    }
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--gold-dark), var(--gold-bright));
-      transition: width 0.2s linear;
-    }
-    .intro-timer { font-size: 0.75rem; color: var(--gold-bright); margin-bottom: 18px; }
-    .intro-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
-
-    /* 4-DIGIT PIN LOCK OVERLAY */
-    #pinOverlay {
-      position: fixed;
-      inset: 0;
-      z-index: 9500;
-      background: rgba(2, 12, 8, 0.97);
-      backdrop-filter: blur(14px);
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-    #pinOverlay.active { display: flex; }
-    .pin-box {
-      background: var(--emerald-card);
-      border: 1.5px solid var(--gold);
-      border-radius: 18px;
-      padding: 24px 20px;
-      width: min(340px, 92vw);
-      text-align: center;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.8);
-    }
-    .pin-dots {
-      display: flex;
-      justify-content: center;
-      gap: 14px;
-      margin: 16px 0;
-    }
-    .pin-dot {
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      border: 1.5px solid var(--gold);
-      background: transparent;
-    }
-    .pin-dot.filled { background: var(--gold-bright); box-shadow: 0 0 10px var(--gold); }
-    .keypad {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-top: 10px;
-    }
-    .key-btn {
-      padding: 14px 0;
-      font-size: 1.15rem;
-      font-weight: bold;
-      border-radius: 10px;
-      border: 1px solid rgba(212,175,55,0.45);
-      background: rgba(4, 22, 15, 0.95);
-      color: var(--gold-bright);
-      cursor: pointer;
-    }
-    .key-btn:active { background: var(--gold); color: #041710; }
-
-    /* HEADER */
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 60;
-      background: rgba(3, 19, 13, 0.96);
-      backdrop-filter: blur(12px);
-      border-bottom: var(--border-gold);
-      padding: 10px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .brand-title {
-      font-size: 0.98rem;
-      font-weight: bold;
-      letter-spacing: 1.1px;
-      background: linear-gradient(90deg, var(--gold-bright), var(--gold));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .brand-sub { font-size: 0.65rem; color: var(--text-muted); letter-spacing: 0.7px; }
-    .hdr-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-
-    .pill-btn {
-      background: linear-gradient(135deg, var(--crimson), var(--crimson-dark));
-      border: 1px solid var(--gold);
-      color: var(--gold-bright);
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 0.7rem;
-      cursor: pointer;
-    }
-
-    .container { max-width: 1020px; margin: 0 auto; padding: 14px; }
-
-    .panel {
-      background: var(--emerald-card);
-      border: var(--border-gold);
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 16px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
-    }
-    .panel h1, .panel h2 {
-      color: var(--gold-bright);
-      font-size: 1.1rem;
-      margin-bottom: 6px;
-      letter-spacing: 0.5px;
-    }
-    .panel p { font-size: 0.8rem; color: var(--text-muted); line-height: 1.45; }
-
-    /* 3 HQ VIDEO SCREENS */
-    .screens-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 14px;
-      margin-top: 12px;
-    }
-    .screen-card {
-      background: rgba(3, 18, 12, 0.95);
-      border: 1px solid rgba(212, 175, 55, 0.55);
-      border-radius: 14px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-    .screen-hdr {
-      padding: 8px 12px;
-      background: linear-gradient(90deg, rgba(102,13,30,0.65), rgba(7,34,24,0.9));
-      border-bottom: 1px solid rgba(212,175,55,0.35);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.76rem;
-      color: var(--gold-bright);
-      font-weight: bold;
-    }
-    .video-box {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      background: #010805;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .video-box video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: none;
-    }
-    .video-placeholder {
-      text-align: center;
-      padding: 16px;
-      color: var(--text-muted);
-      font-size: 0.76rem;
-    }
-    .screen-controls {
-      padding: 10px;
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    /* BUTTONS & INPUTS */
-    .btn {
-      flex: 1;
-      min-width: 78px;
-      padding: 7px 9px;
-      border-radius: 8px;
-      border: 1px solid var(--gold);
-      background: rgba(8, 38, 27, 0.95);
-      color: var(--gold-bright);
-      font-size: 0.72rem;
-      cursor: pointer;
-      text-align: center;
-    }
-    .btn-gold {
-      background: linear-gradient(135deg, var(--gold-dark), var(--gold));
-      color: #05160f;
-      font-weight: bold;
-    }
-    .btn-crimson {
-      background: linear-gradient(135deg, var(--crimson), var(--crimson-dark));
-      color: var(--gold-bright);
-    }
-
-    input[type="text"], select, input[type="range"] {
-      width: 100%;
-      padding: 8px 10px;
-      border-radius: 8px;
-      border: 1px solid rgba(212, 175, 55, 0.5);
-      background: #03150e;
-      color: var(--text-main);
-      font-size: 0.8rem;
-    }
-    label { font-size: 0.74rem; color: var(--gold-bright); display: block; margin-bottom: 4px; }
-
-    /* MP3 PLAYER & VAULT */
-    .mp3-deck {
-      background: linear-gradient(135deg, rgba(6, 28, 20, 0.96), rgba(59, 5, 16, 0.85));
-      border: 1.5px solid var(--gold);
-      border-radius: 14px;
-      padding: 14px;
-      margin-top: 10px;
-    }
-    .track-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-top: 12px;
-    }
-    .track-row {
-      background: rgba(3, 18, 12, 0.9);
-      border: 1px solid rgba(212, 175, 55, 0.35);
-      border-radius: 10px;
-      padding: 9px 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    /* PICTURE FOLDERS PAGE */
-    .folder-tabs {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 8px;
-      margin: 12px 0;
-    }
-    .chip {
-      background: rgba(5, 24, 17, 0.95);
-      border: 1px solid rgba(212, 175, 55, 0.42);
-      color: var(--text-muted);
-      padding: 7px 14px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-    .chip.active {
-      background: linear-gradient(135deg, var(--gold-dark), var(--gold));
-      color: #05160f;
-      font-weight: bold;
-    }
-    .photo-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-      gap: 12px;
-    }
-    .photo-card {
-      background: rgba(3, 18, 12, 0.95);
-      border: 1px solid rgba(212, 175, 55, 0.45);
-      border-radius: 12px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-    .photo-card img {
-      width: 100%;
-      height: 165px;
-      object-fit: cover;
-      cursor: pointer;
-    }
-    .photo-meta {
-      padding: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.7rem;
-      color: var(--gold-bright);
-    }
-
-    /* 360 VITRINE */
-    .vitrine-stage {
-      position: relative;
-      width: 100%;
-      min-height: 310px;
-      border-radius: 16px;
-      border: 1.5px solid var(--gold);
-      background:
-        radial-gradient(ellipse at 50% 10%, rgba(250, 230, 150, 0.25) 0%, transparent 55%),
-        radial-gradient(circle at 50% 75%, rgba(102, 13, 30, 0.45) 0%, #020b08 80%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-      cursor: grab;
-      user-select: none;
-    }
-    .vitrine-piece {
-      width: 200px;
-      height: 200px;
-      border-radius: 16px;
-      border: 2px solid var(--gold);
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.8), 0 0 22px rgba(212, 175, 55, 0.35);
-      overflow: hidden;
-      background: #062218;
-    }
-    .vitrine-piece img { width: 100%; height: 100%; object-fit: cover; }
-
-    /* LIGHTBOX MODAL */
-    #lightbox {
-      position: fixed;
-      inset: 0;
-      z-index: 9800;
-      background: rgba(1, 7, 5, 0.94);
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-    }
-    #lightbox.active { display: flex; }
-    #lightbox img {
-      max-width: 94vw;
-      max-height: 76vh;
-      border: 2px solid var(--gold);
-      border-radius: 12px;
-      margin-bottom: 12px;
-    }
-
-    .view { display: none; }
-    .view.active { display: block; }
-
-    nav.bottom-nav {
-      position: fixed;
-      bottom: 0; left: 0; right: 0;
-      background: rgba(3, 19, 13, 0.97);
-      backdrop-filter: blur(12px);
-      border-top: var(--border-gold);
-      display: flex;
-      justify-content: space-around;
-      padding: 8px 4px;
-      z-index: 70;
-    }
-    .nav-btn {
-      background: none;
-      border: none;
-      color: var(--text-muted);
-      font-size: 0.68rem;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      cursor: pointer;
-      padding: 4px 6px;
-    }
-    .nav-btn.active { color: var(--gold-bright); font-weight: bold; }
-    .nav-icon { font-size: 1.1rem; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Georgia, serif; }
+    body { background: #03130d; color: #fbf7ee; padding-bottom: 68px; }
+    header { position: sticky; top: 0; z-index: 20; background: #020e09; border-bottom: 1px solid #d4af37; padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; }
+    .title { color: #fae696; font-weight: bold; font-size: 0.95rem; }
+    .sub { color: #cbbd99; font-size: 0.65rem; }
+    .pill { background: #660d1e; border: 1px solid #d4af37; color: #fae696; padding: 6px 11px; border-radius: 999px; font-size: 0.72rem; cursor: pointer; }
+    .pill.gold { background: #d4af37; color: #04150e; font-weight: bold; }
+    main { max-width: 900px; margin: 0 auto; padding: 14px; }
+    .box { background: #072419; border: 1px solid rgba(212,175,55,0.45); border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+    h2 { color: #fae696; font-size: 1rem; margin-bottom: 8px; }
+    p { color: #cbbd99; font-size: 0.8rem; margin-bottom: 8px; }
+    .btn { padding: 9px 12px; border-radius: 8px; border: 1px solid #d4af37; background: #0a3324; color: #fae696; font-size: 0.75rem; cursor: pointer; text-align: center; display: block; width: 100%; }
+    .btn.gold { background: #d4af37; color: #04150e; font-weight: bold; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    video, img.prev { width: 100%; height: 165px; background: #020b08; border-radius: 10px; border: 1px solid #d4af37; object-fit: contain; padding: 4px; }
+    input[type="text"] { width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #d4af37; background: #020e09; color: #fbf7ee; margin-bottom: 8px; }
+    canvas { width: 100%; max-width: 520px; border-radius: 10px; border: 1px solid #d4af37; }
+    .tab { display: none; } .tab.active { display: block; }
+    nav { position: fixed; bottom: 0; left: 0; right: 0; height: 54px; background: #020e09; border-top: 1px solid #d4af37; display: flex; justify-content: space-around; align-items: center; }
+    nav button { background: none; border: none; color: #cbbd99; font-size: 0.75rem; cursor: pointer; }
+    nav button.active { color: #fae696; font-weight: bold; }
+    .overlay { position: fixed; inset: 0; background: radial-gradient(circle at top, #0d4530 0%, #03130d 65%, #2b050c 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center; }
+    .overlay.hidden { display: none; }
+    .pad { display: grid; grid-template-columns: repeat(3, 66px); gap: 10px; margin-top: 12px; }
+    .key { height: 50px; border-radius: 12px; border: 1px solid #d4af37; background: #072419; color: #fae696; font-size: 1.15rem; font-weight: bold; cursor: pointer; }
+    .bar-wrap { width: min(300px, 82vw); height: 6px; background: rgba(255,255,255,0.15); border-radius: 999px; overflow: hidden; margin: 14px 0; }
+    .bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #946f14, #fae696); transition: width 0.25s linear; }
   </style>
 </head>
 <body>
-
-<!-- 15-SECOND LUXURY SPLASH INTRO -->
-<div id="splashIntro">
-  <svg class="pyramid-crest" viewBox="0 0 120 120">
-    <defs>
-      <linearGradient id="gold24" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#fae696"/>
-        <stop offset="50%" stop-color="#d4af37"/>
-        <stop offset="100%" stop-color="#946f14"/>
-      </linearGradient>
-    </defs>
-    <polygon points="60,12 108,98 12,98" fill="none" stroke="url(#gold24)" stroke-width="3.5"/>
-    <polygon points="60,26 95,90 25,90" fill="rgba(212,175,55,0.12)" stroke="url(#gold24)" stroke-width="1.5"/>
-    <ellipse cx="60" cy="64" rx="18" ry="10" fill="none" stroke="url(#gold24)" stroke-width="2.5"/>
-    <circle cx="60" cy="64" r="4.5" fill="#fae696"/>
-  </svg>
-  <div class="intro-title">M'M™ HOTELS .inc</div>
-  <div class="intro-sub">13-DEPARTMENT COUNTRY CLUB.INC ® · SOVEREIGN WELCOME</div>
-  <div class="progress-track"><div class="progress-fill" id="introProgress"></div></div>
-  <div class="intro-timer" id="introTimerText">15s Sovereign Chime &amp; Suite Boot...</div>
-  <div class="intro-actions">
-    <button class="btn btn-gold" onclick="playIntroChime()">🔊 Play Chime</button>
-    <button class="btn btn-crimson" onclick="finishIntro()">Enter Suite ➔</button>
-  </div>
-</div>
-
-<!-- 4-DIGIT PIN PRIVACY LOCK -->
-<div id="pinOverlay">
-  <div class="pin-box">
-    <div style="font-size:1.5rem; margin-bottom:6px;">🔐</div>
-    <div class="brand-title" id="pinModalTitle">SOVEREIGN PIN LOCK</div>
-    <p style="font-size:0.74rem; color:var(--text-muted); margin-top:4px;" id="pinModalSub">Enter 4-Digit Suite Access PIN (Default: 1325)</p>
-    <div class="pin-dots" id="pinDots">
-      <div class="pin-dot"></div>
-      <div class="pin-dot"></div>
-      <div class="pin-dot"></div>
-      <div class="pin-dot"></div>
-    </div>
-    <div class="keypad">
-      <button class="key-btn" onclick="pressKey('1')">1</button>
-      <button class="key-btn" onclick="pressKey('2')">2</button>
-      <button class="key-btn" onclick="pressKey('3')">3</button>
-      <button class="key-btn" onclick="pressKey('4')">4</button>
-      <button class="key-btn" onclick="pressKey('5')">5</button>
-      <button class="key-btn" onclick="pressKey('6')">6</button>
-      <button class="key-btn" onclick="pressKey('7')">7</button>
-      <button class="key-btn" onclick="pressKey('8')">8</button>
-      <button class="key-btn" onclick="pressKey('9')">9</button>
-      <button class="key-btn" style="font-size:0.75rem;" onclick="toggleSetPinMode()">SET PIN</button>
-      <button class="key-btn" onclick="pressKey('0')">0</button>
-      <button class="key-btn" style="font-size:0.85rem;" onclick="clearPinInput()">⌫</button>
+  <div id="lockScreen" class="overlay" style="z-index:1000;">
+    <img src="MMCC-3D-Pyramid-Emblem-Cutout.png" alt="Crest" style="width:92px;height:92px;object-fit:contain;margin-bottom:8px;" onerror="this.style.display='none'" />
+    <div style="font-size:1.15rem;color:#fae696;font-weight:bold;letter-spacing:1.5px;">M'M™ HOTELS .inc</div>
+    <div style="font-size:0.7rem;color:#cbbd99;margin-bottom:12px;">13-DEPARTMENT COUNTRY CLUB.INC ®</div>
+    <h2>🔐 Sovereign Suite Lock</h2>
+    <p>Enter 4-Digit PIN (Default: 1325)</p>
+    <div id="pinDots" style="font-size:1.5rem;letter-spacing:10px;color:#fae696;margin:6px 0;">○ ○ ○ ○</div>
+    <div class="pad">
+      <button class="key" onclick="pressPin('1')">1</button><button class="key" onclick="pressPin('2')">2</button><button class="key" onclick="pressPin('3')">3</button>
+      <button class="key" onclick="pressPin('4')">4</button><button class="key" onclick="pressPin('5')">5</button><button class="key" onclick="pressPin('6')">6</button>
+      <button class="key" onclick="pressPin('7')">7</button><button class="key" onclick="pressPin('8')">8</button><button class="key" onclick="pressPin('9')">9</button>
+      <button class="key" style="font-size:0.7rem;" onclick="setCustomPin()">SET</button><button class="key" onclick="pressPin('0')">0</button><button class="key" onclick="backPin()">⌫</button>
     </div>
   </div>
-</div>
 
-<!-- LIGHTBOX FOR PICTURE FOLDERS -->
-<div id="lightbox" onclick="this.classList.remove('active')">
-  <img id="lightboxImg" src="" alt="Preview" />
-  <button class="btn btn-gold" style="max-width:200px;">✕ Close Full View</button>
-</div>
-
-<header>
-  <div>
-    <div class="brand-title">M'M™ HOTELS .inc</div>
-    <div class="brand-sub">VIP SUITE CINEMA · MEDIA VAULT · FOLDERS</div>
+  <div id="introScreen" class="overlay hidden" style="z-index:950;">
+    <img src="MMCC-3D-Pyramid-Emblem-Cutout.png" alt="Crest" style="width:120px;height:120px;object-fit:contain;margin-bottom:12px;" onerror="this.style.display='none'" />
+    <div style="font-size:1.3rem;color:#fae696;font-weight:bold;letter-spacing:2px;">M'M™ HOTELS .inc</div>
+    <div style="font-size:0.75rem;color:#cbbd99;letter-spacing:1.2px;margin-top:4px;">13-DEPARTMENT COUNTRY CLUB.INC ®</div>
+    <div id="introTimer" style="font-size:0.76rem;color:#d4af37;margin-top:12px;">Sovereign Welcome Sequence · 15s</div>
+    <div class="bar-wrap"><div id="introFill" class="bar-fill"></div></div>
+    <div style="display:flex;gap:8px;width:min(320px,86vw);">
+      <button class="btn gold" onclick="closeIntro()">Enter Suite ➔</button>
+      <label class="btn">🔔 Swap Chime<input type="file" accept="audio/*" hidden onchange="swapChime(this)" /></label>
+    </div>
   </div>
-  <div class="hdr-actions">
-    <button class="pill-btn" onclick="replayIntro()">✨ 15s Intro</button>
-    <button class="pill-btn" onclick="openPinLock(false)">🔐 Lock</button>
-  </div>
-</header>
 
-<div class="container">
-
-  <!-- PAGE 1: 3 HQ CINEMA SCREENS + CHIME CUSTOMIZER -->
-  <section id="view-cinema" class="view active">
-    <div class="panel">
-      <h1>🎬 Sovereign Suite — 3 HQ Video Screens &amp; 15s Intro Chime</h1>
-      <p>Load `.mp4` videos onto all 3 widescreen suite players, save videos permanently offline to your Media Vault, or upload your own `.mp3` / `.wav` sound to replace the 15-second startup chime.</p>
-
-      <div style="margin-top:12px; padding-top:12px; border-top:1px solid rgba(212,175,55,0.3); display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-        <label class="btn btn-gold" style="margin:0; flex:1; min-width:170px;">
-          🔔 Swap Intro Chime Sound (.mp3/.wav)
-          <input type="file" accept="audio/*" hidden onchange="uploadCustomChime(event)" />
-        </label>
-        <button class="btn" style="flex:1; min-width:130px;" onclick="playIntroChime()">▶ Test Intro Sound</button>
-        <button class="btn btn-crimson" style="flex:1; min-width:130px;" onclick="resetDefaultChime()">↺ Reset Gold Synth</button>
-      </div>
-      <div id="chimeStatus" style="font-size:0.72rem; color:var(--gold-bright); margin-top:6px;">Active Intro Sound: Built-In 24K Gold Royal Chime (15s Auto-Stop)</div>
+  <header>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <img src="MMCC-3D-Pyramid-Emblem-Cutout.png" alt="Crest" style="width:36px;height:36px;object-fit:contain;" onerror="this.style.display='none'" />
+      <div><div class="title">M'M™ HOTELS .inc</div><div class="sub">13-DEPARTMENT COUNTRY CLUB.INC ®</div></div>
     </div>
-
-    <div class="screens-grid">
-      <!-- SCREEN 1 -->
-      <div class="screen-card">
-        <div class="screen-hdr"><span>SCREEN 01 · ROYAL LOBBY &amp; CREST</span><span id="s1Status">Ready</span></div>
-        <div class="video-box">
-          <video id="vid1" playsinline loop controls></video>
-          <div class="video-placeholder" id="ph1">Tap <strong>Load Video</strong> or send a saved video from your Offline Media Vault</div>
-        </div>
-        <div class="screen-controls">
-          <label class="btn btn-gold" style="margin:0;">🎬 Load &amp; Save<input type="file" accept="video/*" hidden onchange="loadAndSaveVideo(event, 1)" /></label>
-          <button class="btn" onclick="toggleVidPlay(1)">⏯ Play/Pause</button>
-          <button class="btn" id="loopBtn1" onclick="toggleVidLoop(1)">🔁 Loop: ON</button>
-        </div>
-      </div>
-
-      <!-- SCREEN 2 -->
-      <div class="screen-card">
-        <div class="screen-hdr"><span>SCREEN 02 · HIGH-JEWELRY VITRINE</span><span id="s2Status">Ready</span></div>
-        <div class="video-box">
-          <video id="vid2" playsinline loop controls></video>
-          <div class="video-placeholder" id="ph2">Tap <strong>Load Video</strong> or send a saved video from your Offline Media Vault</div>
-        </div>
-        <div class="screen-controls">
-          <label class="btn btn-gold" style="margin:0;">🎬 Load &amp; Save<input type="file" accept="video/*" hidden onchange="loadAndSaveVideo(event, 2)" /></label>
-          <button class="btn" onclick="toggleVidPlay(2)">⏯ Play/Pause</button>
-          <button class="btn" id="loopBtn2" onclick="toggleVidLoop(2)">🔁 Loop: ON</button>
-        </div>
-      </div>
-
-      <!-- SCREEN 3 -->
-      <div class="screen-card">
-        <div class="screen-hdr"><span>SCREEN 03 · PRIVATE JET &amp; YACHT</span><span id="s3Status">Ready</span></div>
-        <div class="video-box">
-          <video id="vid3" playsinline loop controls></video>
-          <div class="video-placeholder" id="ph3">Tap <strong>Load Video</strong> or send a saved video from your Offline Media Vault</div>
-        </div>
-        <div class="screen-controls">
-          <label class="btn btn-gold" style="margin:0;">🎬 Load &amp; Save<input type="file" accept="video/*" hidden onchange="loadAndSaveVideo(event, 3)" /></label>
-          <button class="btn" onclick="toggleVidPlay(3)">⏯ Play/Pause</button>
-          <button class="btn" id="loopBtn3" onclick="toggleVidLoop(3)">🔁 Loop: ON</button>
-        </div>
-      </div>
+    <div style="display:flex;gap:6px;">
+      <label class="pill gold">🎵 MP3<input type="file" accept="audio/*" hidden onchange="playAudio(this)" /></label>
+      <button class="pill" onclick="startIntro()">✨ Intro</button>
+      <button class="pill" onclick="lockApp()">🔐 Lock</button>
     </div>
-  </section>
+  </header>
 
-  <!-- PAGE 2: MP3 PLAYER & OFFLINE MP3 / VIDEO SAVER -->
-  <section id="view-media" class="view">
-    <div class="panel">
-      <h1>🎵 Sovereign MP3 Player &amp; Offline Audio/Video Vault</h1>
-      <p>Upload `.mp3` tracks and `.mp4` videos to store them permanently offline in your browser's IndexedDB vault. Play tracks continuously, set any MP3 as your 15-second Intro Chime, or route saved videos to Screens 01–03.</p>
+  <main>
+    <div id="audioBar" class="box" style="display:none;"><p id="audioName" style="color:#fae696;">Playing</p><audio id="player" controls loop style="width:100%;height:36px;"></audio></div>
 
-      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
-        <label class="btn btn-gold" style="margin:0;">
-          ➕ Save Offline MP3 Audio
-          <input type="file" accept="audio/*" multiple hidden onchange="saveMediaFiles(event, 'audio')" />
-        </label>
-        <label class="btn btn-crimson" style="margin:0;">
-          ➕ Save Offline MP4 Video
-          <input type="file" accept="video/*" multiple hidden onchange="saveMediaFiles(event, 'video')" />
-        </label>
-      </div>
-
-      <div class="mp3-deck">
-        <div style="font-size:0.74rem; color:var(--gold-bright); letter-spacing:0.8px;">NOW PLAYING · SOVEREIGN AUDIO DECK</div>
-        <div id="nowPlayingTitle" style="font-size:0.95rem; font-weight:bold; margin:4px 0 8px;">Select an offline MP3 track below</div>
-        <audio id="mainAudioPlayer" controls style="width:100%; height:38px; border-radius:8px;"></audio>
-        <div style="display:flex; gap:8px; margin-top:8px;">
-          <button class="btn" onclick="prevTrack()">⏮ Prev</button>
-          <button class="btn btn-gold" onclick="nextTrack()">⏭ Next Track</button>
-          <button class="btn" id="audioLoopBtn" onclick="toggleAudioLoop()">🔁 Loop Track: OFF</button>
+    <section id="tab-suite" class="tab active">
+      <div class="box">
+        <h2>🎬 3 Sovereign Video Screens</h2>
+        <div class="grid">
+          <div><p>Screen 01 · Royal Lobby</p><video id="v1" controls loop playsinline></video><label class="btn gold" style="margin-top:6px;">Load Video<input type="file" accept="video/*" hidden onchange="loadVid(1,this)" /></label></div>
+          <div><p>Screen 02 · Jewelry Vitrine</p><video id="v2" controls loop playsinline></video><label class="btn gold" style="margin-top:6px;">Load Video<input type="file" accept="video/*" hidden onchange="loadVid(2,this)" /></label></div>
+          <div><p>Screen 03 · Jet &amp; Yacht</p><video id="v3" controls loop playsinline></video><label class="btn gold" style="margin-top:6px;">Load Video<input type="file" accept="video/*" hidden onchange="loadVid(3,this)" /></label></div>
         </div>
       </div>
-    </div>
-
-    <div class="panel">
-      <h2>🎼 Saved Offline MP3 Playlist (<span id="audioCount">0</span>)</h2>
-      <div id="audioVaultList" class="track-list"></div>
-    </div>
-
-    <div class="panel">
-      <h2>🎞️ Saved Offline Video Library (<span id="videoCount">0</span>)</h2>
-      <div id="videoVaultList" class="track-list"></div>
-    </div>
-  </section>
-
-  <!-- PAGE 3: PICTURE FOLDERS GALLERY -->
-  <section id="view-folders" class="view">
-    <div class="panel">
-      <h1>📁 Sovereign Picture Folders</h1>
-      <p>Organize your <strong>M'M™ HOTELS .inc</strong> tags, uniforms, jewelry vitrine shots, and luxury room photos into dedicated offline folders.</p>
-
-      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
-        <label class="btn btn-gold" style="margin:0;">
-          📷 Add Pictures to Active Folder
-          <input type="file" accept="image/*" multiple hidden onchange="uploadPicturesToFolder(event)" />
-        </label>
-        <button class="btn btn-crimson" onclick="createNewFolder()">＋ Create New Folder</button>
+      <div class="box">
+        <h2>🪪 VIP Suite Pass (3D Pyramid Crest Stamped)</h2>
+        <input type="text" id="guestName" value="SOVEREIGN VIP GUEST" oninput="drawPass()" />
+        <input type="text" id="suiteNo" value="SUITE N° 404 · ROYAL PENTHOUSE" oninput="drawPass()" />
+        <canvas id="passCanvas" width="640" height="320"></canvas>
+        <button class="btn gold" style="margin-top:8px;" onclick="dlCanvas('passCanvas','VIP-Pass.png')">⬇ Download Pass PNG</button>
       </div>
+    </section>
 
-      <div class="folder-tabs" id="folderTabs"></div>
-    </div>
-
-    <div class="photo-grid" id="folderPhotoGrid"></div>
-  </section>
-
-  <!-- PAGE 4: 360° VITRINE & VIP SUITE PASS -->
-  <section id="view-vitrine" class="view">
-    <div class="panel">
-      <h1>💎 360° High-Jewelry Vitrine &amp; VIP Suite Pass</h1>
-      <p>Drag across the vitrine glass to rotate your showcase piece under chandelier spotlights, or customize your VIP Suite Pass below.</p>
-      <div class="vitrine-stage" id="vitrineStage" style="margin-top:12px;">
-        <div class="vitrine-piece" id="vitrineCard">
-          <img id="vitrineImg" src="" alt="Vitrine Piece" />
-        </div>
-        <div style="margin-top:12px; font-size:0.8rem; color:var(--gold-bright);" id="vitrineLabel">Eye of Horus 24K Pyramid Crest · 0°</div>
+    <section id="tab-stamp" class="tab">
+      <div class="box">
+        <h2>✒️ 24K Gold Watermarker</h2>
+        <input type="text" id="stampText" value="13-DEPARTMENT COUNTRY CLUB.INC ®" oninput="renderStamp()" />
+        <label class="btn gold" style="margin-bottom:8px;">📷 Choose Photo<input type="file" accept="image/*" hidden onchange="loadStamp(this)" /></label>
+        <canvas id="stampCanvas" width="640" height="380"></canvas>
+        <button class="btn gold" style="margin-top:8px;" onclick="dlCanvas('stampCanvas','MMCC-24K.png')">⬇ Download Stamped PNG</button>
       </div>
-      <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
-        <label class="btn btn-gold" style="margin:0;">
-          📷 Load Photo Into 360° Vitrine
-          <input type="file" accept="image/*" hidden onchange="loadVitrineCustom(event)" />
-        </label>
-        <button class="btn" id="spinToggleBtn" onclick="toggleSpin()">⏸ Pause 360° Spin</button>
-      </div>
-    </div>
+    </section>
 
-    <div class="panel">
-      <h2>🪪 VIP Suite Pass &amp; QR Seal</h2>
-      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px,1fr)); gap:10px; margin-top:8px;">
-        <div><label>Guest Name</label><input type="text" id="vipGuest" value="SOVEREIGN VIP MEMBER" oninput="renderPass()" /></div>
-        <div><label>Suite Number</label><input type="text" id="vipSuite" value="ROYAL PENTHOUSE 404" oninput="renderPass()" /></div>
-      </div>
-      <div style="text-align:center; margin-top:12px;">
-        <canvas id="passCanvas" width="720" height="360" style="max-width:100%; border-radius:12px; border:1px solid var(--gold);"></canvas>
-      </div>
-      <button class="btn btn-gold" style="width:100%; margin-top:10px;" onclick="downloadPass()">⬇ Download VIP Suite Pass PNG</button>
-    </div>
-  </section>
+    <section id="tab-depts" class="tab">
+      <div class="box"><h2>🏛️ 13-Department Country Club.inc ®</h2><div id="deptGrid" class="grid"></div></div>
+    </section>
+  </main>
 
-</div>
+  <nav>
+    <button id="btn-suite" class="active" onclick="showTab('suite')">🎬 Suite &amp; Pass</button>
+    <button id="btn-stamp" onclick="showTab('stamp')">✒️ 24K Stamp</button>
+    <button id="btn-depts" onclick="showTab('depts')">🏛️ 13 Departments</button>
+  </nav>
 
-<nav class="bottom-nav">
-  <button class="nav-btn active" id="nav-cinema" onclick="switchPage('cinema')">
-    <span class="nav-icon">🎬</span>
-    <span>3 Screens &amp; Intro</span>
-  </button>
-  <button class="nav-btn" id="nav-media" onclick="switchPage('media')">
-    <span class="nav-icon">🎵</span>
-    <span>MP3 &amp; Video Vault</span>
-  </button>
-  <button class="nav-btn" id="nav-folders" onclick="switchPage('folders')">
-    <span class="nav-icon">📁</span>
-    <span>Picture Folders</span>
-  </button>
-  <button class="nav-btn" id="nav-vitrine" onclick="switchPage('vitrine')">
-    <span class="nav-icon">💎</span>
-    <span>360° &amp; Pass</span>
-  </button>
-</nav>
+  <script>
+    var suitePin = localStorage.getItem('mmcc_pin') || '1325', enteredPin = '';
+    var introTimer = null, chimeAudio = new Audio(), customChime = '';
+    var crestImg = new Image();
+    crestImg.onload = function() { drawPass(); };
+    crestImg.src = 'MMCC-3D-Pyramid-Emblem-Cutout.png';
 
-<script>
-  /* ================= INDEXEDDB OFFLINE VAULT (MP3, VIDEO, CHIME, FOLDERS) ================= */
-  const DB_NAME = 'MMHotelsOfflineVaultDB_v1';
-  let db = null;
-
-  function openVaultDB() {
-    return new Promise((resolve, reject) => {
-      const req = indexedDB.open(DB_NAME, 1);
-      req.onupgradeneeded = (e) => {
-        const d = e.target.result;
-        if (!d.objectStoreNames.contains('media')) d.createObjectStore('media', { keyPath: 'id' });
-        if (!d.objectStoreNames.contains('photos')) d.createObjectStore('photos', { keyPath: 'id' });
-        if (!d.objectStoreNames.contains('settings')) d.createObjectStore('settings', { keyPath: 'key' });
-      };
-      req.onsuccess = () => { db = req.result; resolve(db); };
-      req.onerror = () => reject(req.error);
-    });
-  }
-
-  function dbPut(store, val) {
-    return new Promise((resolve, reject) => {
-      const tx = db.transaction(store, 'readwrite');
-      tx.objectStore(store).put(val);
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
-    });
-  }
-
-  function dbGetAll(store) {
-    return new Promise((resolve, reject) => {
-      const tx = db.transaction(store, 'readonly');
-      const req = tx.objectStore(store).getAll();
-      req.onsuccess = () => resolve(req.result || []);
-      req.onerror = () => reject(req.error);
-    });
-  }
-
-  function dbGet(store, key) {
-    return new Promise((resolve) => {
-      const tx = db.transaction(store, 'readonly');
-      const req = tx.objectStore(store).get(key);
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => resolve(null);
-    });
-  }
-
-  function dbDelete(store, key) {
-    return new Promise((resolve) => {
-      const tx = db.transaction(store, 'readwrite');
-      tx.objectStore(store).delete(key);
-      tx.oncomplete = () => resolve();
-    });
-  }
-
-  /* ================= 15-SECOND INTRO & CUSTOM CHIME ================= */
-  let introInterval = null;
-  let introSecondsLeft = 15;
-  let chimeAudioEl = new Audio();
-  let hasCustomChime = false;
-  let audioCtx = null;
-
-  async function initChime() {
-    const saved = await dbGet('settings', 'customChime');
-    if (saved && saved.blob) {
-      chimeAudioEl.src = URL.createObjectURL(saved.blob);
-      hasCustomChime = true;
-      document.getElementById('chimeStatus').textContent = 'Active Intro Sound: ' + saved.name + ' (15s Auto-Stop)';
+    function updateDots() {
+      var s = '';
+      for (var i = 0; i < 4; i++) s += (i < enteredPin.length ? '● ' : '○ ');
+      document.getElementById('pinDots').textContent = s.trim();
     }
-  }
-
-  async function uploadCustomChime(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-    await dbPut('settings', { key: 'customChime', name: file.name, blob: file });
-    chimeAudioEl.src = URL.createObjectURL(file);
-    hasCustomChime = true;
-    document.getElementById('chimeStatus').textContent = 'Active Intro Sound: ' + file.name + ' (15s Auto-Stop)';
-    playIntroChime();
-  }
-
-  async function resetDefaultChime() {
-    await dbDelete('settings', 'customChime');
-    chimeAudioEl.pause();
-    chimeAudioEl.src = '';
-    hasCustomChime = false;
-    document.getElementById('chimeStatus').textContent = 'Active Intro Sound: Built-In 24K Gold Royal Chime (15s Auto-Stop)';
-    playIntroChime();
-  }
-
-  function playIntroChime() {
-    stopIntroChime();
-    if (hasCustomChime && chimeAudioEl.src) {
-      chimeAudioEl.currentTime = 0;
-      chimeAudioEl.play().catch(() => {});
-      setTimeout(() => { chimeAudioEl.pause(); chimeAudioEl.currentTime = 0; }, 15000);
-    } else {
-      try {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const freqs = [261.63, 329.63, 392.00, 493.88, 587.33];
-        freqs.forEach((f, idx) => {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(f, audioCtx.currentTime + idx * 0.28);
-          gain.gain.setValueAtTime(0.001, audioCtx.currentTime + idx * 0.28);
-          gain.gain.exponentialRampToValueAtTime(0.08, audioCtx.currentTime + idx * 0.28 + 0.15);
-          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 4.5);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(audioCtx.currentTime + idx * 0.28);
-          osc.stop(audioCtx.currentTime + 4.6);
-        });
-      } catch (err) {}
-    }
-  }
-
-  function stopIntroChime() {
-    if (chimeAudioEl) {
-      chimeAudioEl.pause();
-      chimeAudioEl.currentTime = 0;
-    }
-    if (audioCtx) {
-      audioCtx.close().catch(() => {});
-      audioCtx = null;
-    }
-  }
-
-  function start15SecondIntro() {
-    clearInterval(introInterval);
-    introSecondsLeft = 15;
-    const splash = document.getElementById('splashIntro');
-    const bar = document.getElementById('introProgress');
-    const txt = document.getElementById('introTimerText');
-    splash.classList.remove('hidden');
-    bar.style.width = '0%';
-    txt.textContent = '15s Sovereign Welcome & Chime...';
-    playIntroChime();
-
-    let elapsed = 0;
-    introInterval = setInterval(() => {
-      elapsed += 0.2;
-      const pct = Math.min(100, (elapsed / 15) * 100);
-      bar.style.width = pct + '%';
-      const rem = Math.max(0, Math.ceil(15 - elapsed));
-      txt.textContent = rem + 's remaining · Tap Enter Suite anytime';
-      if (elapsed >= 15) {
-        finishIntro();
-      }
-    }, 200);
-  }
-
-  function finishIntro() {
-    clearInterval(introInterval);
-    stopIntroChime();
-    document.getElementById('splashIntro').classList.add('hidden');
-  }
-
-  function replayIntro() {
-    start15SecondIntro();
-  }
-
-  /* ================= 4-DIGIT PIN LOCK ================= */
-  let savedPin = localStorage.getItem('mm_hotels_pin_v3') || '1325';
-  let currentPinInput = '';
-  let isSettingPin = false;
-
-  function openPinLock(setMode = false) {
-    isSettingPin = setMode;
-    currentPinInput = '';
-    updatePinDots();
-    document.getElementById('pinModalTitle').textContent = setMode ? 'SET NEW 4-DIGIT PIN' : 'SOVEREIGN PIN LOCK';
-    document.getElementById('pinModalSub').textContent = setMode ? 'Enter 4 digits to save as your new Suite PIN' : 'Enter 4-Digit Suite Access PIN';
-    document.getElementById('pinOverlay').classList.add('active');
-  }
-
-  function toggleSetPinMode() {
-    openPinLock(!isSettingPin);
-  }
-
-  function pressKey(digit) {
-    if (currentPinInput.length >= 4) return;
-    currentPinInput += digit;
-    updatePinDots();
-    if (currentPinInput.length === 4) {
-      setTimeout(() => {
-        if (isSettingPin) {
-          savedPin = currentPinInput;
-          localStorage.setItem('mm_hotels_pin_v3', savedPin);
-          isSettingPin = false;
-          currentPinInput = '';
-          updatePinDots();
-          document.getElementById('pinOverlay').classList.remove('active');
-          alert('New 4-Digit Suite PIN Saved!');
-        } else if (currentPinInput === savedPin) {
-          currentPinInput = '';
-          updatePinDots();
-          document.getElementById('pinOverlay').classList.remove('active');
-        } else {
-          alert('Incorrect PIN. Try again.');
-          currentPinInput = '';
-          updatePinDots();
-        }
-      }, 150);
-    }
-  }
-
-  function clearPinInput() {
-    currentPinInput = currentPinInput.slice(0, -1);
-    updatePinDots();
-  }
-
-  function updatePinDots() {
-    const dots = document.querySelectorAll('#pinDots .pin-dot');
-    dots.forEach((d, idx) => d.classList.toggle('filled', idx < currentPinInput.length));
-  }
-
-  /* ================= 3 HQ VIDEO SCREENS ================= */
-  async function loadAndSaveVideo(e, screenNum) {
-    const file = e.target.files[0];
-    if (!file) return;
-    const id = 'vid-' + Date.now();
-    await dbPut('media', { id, type: 'video', name: file.name, blob: file });
-    assignVideoBlobToScreen(file, file.name, screenNum);
-    renderMediaVault();
-  }
-
-  function assignVideoBlobToScreen(blob, name, screenNum) {
-    const vid = document.getElementById('vid' + screenNum);
-    const ph = document.getElementById('ph' + screenNum);
-    const st = document.getElementById('s' + screenNum + 'Status');
-    vid.src = URL.createObjectURL(blob);
-    vid.style.display = 'block';
-    ph.style.display = 'none';
-    st.textContent = name.slice(0, 18);
-    vid.play().catch(() => {});
-  }
-
-  function toggleVidPlay(num) {
-    const vid = document.getElementById('vid' + num);
-    if (!vid.src) return;
-    if (vid.paused) vid.play(); else vid.pause();
-  }
-
-  function toggleVidLoop(num) {
-    const vid = document.getElementById('vid' + num);
-    const btn = document.getElementById('loopBtn' + num);
-    vid.loop = !vid.loop;
-    btn.textContent = vid.loop ? '🔁 Loop: ON' : '🔁 Loop: OFF';
-  }
-
-  /* ================= MP3 PLAYER & OFFLINE MEDIA VAULT ================= */
-  let audioTracks = [];
-  let videoItems = [];
-  let currentTrackIndex = -1;
-
-  async function saveMediaFiles(e, type) {
-    const files = Array.from(e.target.files || []);
-    for (const file of files) {
-      await dbPut('media', {
-        id: type + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-        type,
-        name: file.name,
-        blob: file
-      });
-    }
-    await renderMediaVault();
-  }
-
-  async function renderMediaVault() {
-    const all = await dbGetAll('media');
-    audioTracks = all.filter(m => m.type === 'audio');
-    videoItems = all.filter(m => m.type === 'video');
-
-    document.getElementById('audioCount').textContent = audioTracks.length;
-    document.getElementById('videoCount').textContent = videoItems.length;
-
-    const aList = document.getElementById('audioVaultList');
-    aList.innerHTML = audioTracks.length ? audioTracks.map((t, idx) => `
-      <div class="track-row">
-        <div style="font-size:0.8rem; color:var(--gold-bright); flex:1;">🎵 ${t.name}</div>
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button class="btn btn-gold" onclick="playTrack(${idx})">▶ Play</button>
-          <button class="btn" onclick="setTrackAsChime(${idx})">🔔 Set Intro Chime</button>
-          <button class="btn btn-crimson" onclick="deleteMedia('${t.id}')">🗑</button>
-        </div>
-      </div>
-    `).join('') : '<p style="font-size:0.76rem; color:var(--text-muted);">No offline MP3 files saved yet. Tap <strong>Save Offline MP3 Audio</strong> above.</p>';
-
-    const vList = document.getElementById('videoVaultList');
-    vList.innerHTML = videoItems.length ? videoItems.map((v, idx) => `
-      <div class="track-row">
-        <div style="font-size:0.8rem; color:var(--gold-bright); flex:1;">🎞️ ${v.name}</div>
-        <div style="display:flex; gap:5px; flex-wrap:wrap;">
-          <button class="btn btn-gold" onclick="sendVaultVideoToScreen(${idx}, 1)">Screen 1</button>
-          <button class="btn" onclick="sendVaultVideoToScreen(${idx}, 2)">Screen 2</button>
-          <button class="btn" onclick="sendVaultVideoToScreen(${idx}, 3)">Screen 3</button>
-          <button class="btn btn-crimson" onclick="deleteMedia('${v.id}')">🗑</button>
-        </div>
-      </div>
-    `).join('') : '<p style="font-size:0.76rem; color:var(--text-muted);">No offline videos saved yet. Load a video on Screens 01–03 or tap <strong>Save Offline MP4 Video</strong>.</p>';
-  }
-
-  function playTrack(idx) {
-    if (!audioTracks[idx]) return;
-    currentTrackIndex = idx;
-    const player = document.getElementById('mainAudioPlayer');
-    player.src = URL.createObjectURL(audioTracks[idx].blob);
-    document.getElementById('nowPlayingTitle').textContent = '🎵 ' + audioTracks[idx].name;
-    player.play().catch(() => {});
-  }
-
-  function prevTrack() {
-    if (!audioTracks.length) return;
-    const next = (currentTrackIndex - 1 + audioTracks.length) % audioTracks.length;
-    playTrack(next);
-  }
-
-  function nextTrack() {
-    if (!audioTracks.length) return;
-    const next = (currentTrackIndex + 1) % audioTracks.length;
-    playTrack(next);
-  }
-
-  function toggleAudioLoop() {
-    const player = document.getElementById('mainAudioPlayer');
-    player.loop = !player.loop;
-    document.getElementById('audioLoopBtn').textContent = player.loop ? '🔁 Loop Track: ON' : '🔁 Loop Track: OFF';
-  }
-
-  async function setTrackAsChime(idx) {
-    const track = audioTracks[idx];
-    if (!track) return;
-    await dbPut('settings', { key: 'customChime', name: track.name, blob: track.blob });
-    chimeAudioEl.src = URL.createObjectURL(track.blob);
-    hasCustomChime = true;
-    document.getElementById('chimeStatus').textContent = 'Active Intro Sound: ' + track.name + ' (15s Auto-Stop)';
-    alert('Set "' + track.name + '" as your 15-second Intro Chime!');
-  }
-
-  function sendVaultVideoToScreen(idx, screenNum) {
-    const item = videoItems[idx];
-    if (!item) return;
-    assignVideoBlobToScreen(item.blob, item.name, screenNum);
-    switchPage('cinema');
-  }
-
-  async function deleteMedia(id) {
-    await dbDelete('media', id);
-    await renderMediaVault();
-  }
-
-  /* ================= PICTURE FOLDERS PAGE ================= */
-  let folderNames = JSON.parse(localStorage.getItem('mm_hotels_folders_v3') || 'null') || [
-    'All Pictures',
-    'M\'M™ Hotel Tags & Passes',
-    'Hospitality Uniforms',
-    'High Jewelry & Vitrine',
-    'Suites & Architecture'
-  ];
-  let activeFolder = 'All Pictures';
-
-  function saveFoldersList() {
-    localStorage.setItem('mm_hotels_folders_v3', JSON.stringify(folderNames));
-  }
-
-  function renderFolderTabs() {
-    const tabs = document.getElementById('folderTabs');
-    tabs.innerHTML = folderNames.map(name => `
-      <button class="chip ${name === activeFolder ? 'active' : ''}" onclick="selectFolder('${name.replace(/'/g, "\\'")}')">
-        📁 ${name}
-      </button>
-    `).join('');
-  }
-
-  function selectFolder(name) {
-    activeFolder = name;
-    renderFolderTabs();
-    renderFolderPhotos();
-  }
-
-  function createNewFolder() {
-    const name = prompt('Enter New Picture Folder Name:');
-    if (!name || !name.trim()) return;
-    if (!folderNames.includes(name.trim())) {
-      folderNames.push(name.trim());
-      saveFoldersList();
-    }
-    selectFolder(name.trim());
-  }
-
-  async function uploadPicturesToFolder(e) {
-    const files = Array.from(e.target.files || []);
-    const targetFolder = activeFolder === 'All Pictures' ? folderNames[1] : activeFolder;
-    for (const file of files) {
-      await dbPut('photos', {
-        id: 'pic-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-        folder: targetFolder,
-        name: file.name,
-        blob: file
-      });
-    }
-    await renderFolderPhotos();
-  }
-
-  async function renderFolderPhotos() {
-    const all = await dbGetAll('photos');
-    const list = activeFolder === 'All Pictures' ? all : all.filter(p => p.folder === activeFolder);
-    const grid = document.getElementById('folderPhotoGrid');
-    if (!list.length) {
-      grid.innerHTML = `<div class="panel" style="grid-column:1/-1;"><p>No pictures in <strong>${activeFolder}</strong> yet. Tap <strong>Add Pictures to Active Folder</strong> above to store your hotel tags, uniforms, and suite shots offline.</p></div>`;
-      return;
-    }
-    grid.innerHTML = list.map(p => {
-      const url = URL.createObjectURL(p.blob);
-      return `
-        <div class="photo-card">
-          <img src="${url}" alt="${p.name}" onclick="openLightbox('${url}')" />
-          <div class="photo-meta">
-            <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:110px;">${p.folder}</span>
-            <button class="btn btn-crimson" style="padding:3px 7px; min-width:auto;" onclick="deletePhoto('${p.id}')">🗑</button>
-          </div>
-        </div>
-      `;
-    }).join('');
-  }
-
-  function openLightbox(url) {
-    document.getElementById('lightboxImg').src = url;
-    document.getElementById('lightbox').classList.add('active');
-  }
-
-  async function deletePhoto(id) {
-    await dbDelete('photos', id);
-    await renderFolderPhotos();
-  }
-
-  /* ================= 360° VITRINE & VIP SUITE PASS ================= */
-  let vitrineDeg = 0;
-  let vitrineSpinning = true;
-  let vitrineDrag = false;
-  let vitrineLastX = 0;
-
-  function setDefaultVitrineArt() {
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
-      <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fae696"/><stop offset="50%" stop-color="#d4af37"/><stop offset="100%" stop-color="#946f14"/></linearGradient></defs>
-      <rect width="400" height="400" fill="#062218"/>
-      <polygon points="200,55 335,295 65,295" fill="none" stroke="url(#g)" stroke-width="6"/>
-      <ellipse cx="200" cy="205" rx="46" ry="24" fill="none" stroke="url(#g)" stroke-width="5"/>
-      <circle cx="200" cy="205" r="11" fill="#fae696"/>
-      <text x="200" y="345" fill="url(#g)" font-family="Georgia" font-size="22" font-weight="bold" text-anchor="middle">M'M™ HOTELS .inc</text>
-    </svg>`;
-    document.getElementById('vitrineImg').src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-  }
-
-  function loadVitrineCustom(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-    document.getElementById('vitrineImg').src = URL.createObjectURL(file);
-  }
-
-  function toggleSpin() {
-    vitrineSpinning = !vitrineSpinning;
-    document.getElementById('spinToggleBtn').textContent = vitrineSpinning ? '⏸ Pause 360° Spin' : '▶ Resume 360° Spin';
-  }
-
-  setInterval(() => {
-    if (vitrineSpinning && !vitrineDrag && document.getElementById('view-vitrine').classList.contains('active')) {
-      vitrineDeg = (vitrineDeg + 1.5) % 360;
-      applyVitrineTransform();
-    }
-  }, 30);
-
-  function applyVitrineTransform() {
-    const rad = (vitrineDeg * Math.PI) / 180;
-    const rotY = Math.sin(rad) * 30;
-    const scX = 0.88 + Math.abs(Math.cos(rad)) * 0.12;
-    document.getElementById('vitrineCard').style.transform = `perspective(900px) rotateY(${rotY}deg) scaleX(${scX})`;
-    document.getElementById('vitrineLabel').textContent = `M'M™ Sovereign Vitrine · ${Math.round(vitrineDeg)}°`;
-  }
-
-  const vStage = document.getElementById('vitrineStage');
-  vStage.addEventListener('pointerdown', (e) => { vitrineDrag = true; vitrineLastX = e.clientX; });
-  window.addEventListener('pointermove', (e) => {
-    if (!vitrineDrag) return;
-    vitrineDeg = (vitrineDeg + (e.clientX - vitrineLastX) * 0.8 + 360) % 360;
-    vitrineLastX = e.clientX;
-    applyVitrineTransform();
-  });
-  window.addEventListener('pointerup', () => { vitrineDrag = false; });
-
-  function renderPass() {
-    const c = document.getElementById('passCanvas');
-    const ctx = c.getContext('2d');
-    const w = c.width, h = c.height;
-    const bg = ctx.createLinearGradient(0, 0, w, h);
-    bg.addColorStop(0, '#072b1e');
-    bg.addColorStop(0.55, '#041911');
-    bg.addColorStop(1, '#520918');
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, w, h);
-
-    const gold = ctx.createLinearGradient(0, 0, w, h);
-    gold.addColorStop(0, '#fae696');
-    gold.addColorStop(0.5, '#d4af37');
-    gold.addColorStop(1, '#946f14');
-    ctx.strokeStyle = gold;
-    ctx.lineWidth = 5;
-    ctx.strokeRect(14, 14, w - 28, h - 28);
-
-    ctx.fillStyle = gold;
-    ctx.font = 'bold 26px Georgia, serif';
-    ctx.fillText("M'M™ HOTELS .inc", 42, 66);
-    ctx.font = '12px Georgia, serif';
-    ctx.fillStyle = '#cbbd99';
-    ctx.fillText('13-DEPARTMENT COUNTRY CLUB.INC ® · VIP SUITE PASS', 42, 88);
-
-    ctx.fillStyle = '#fae696';
-    ctx.font = 'bold 22px Georgia, serif';
-    ctx.fillText(document.getElementById('vipGuest').value.toUpperCase(), 42, 165, 420);
-
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 20px Georgia, serif';
-    ctx.fillText(document.getElementById('vipSuite').value.toUpperCase(), 42, 225, 420);
-
-    // 24K Gold QR Seal
-    const qx = 500, qy = 95, qs = 170;
-    ctx.strokeStyle = gold;
-    ctx.lineWidth = 3;
-    ctx.strokeRect(qx, qy, qs, qs);
-    const cells = 15, cw = qs / cells;
-    ctx.fillStyle = gold;
-    for (let r = 0; r < cells; r++) {
-      for (let col = 0; col < cells; col++) {
-        if ((r * 7 + col * 13) % 3 === 0) {
-          ctx.fillRect(qx + col * cw + 2, qy + r * cw + 2, cw - 4, cw - 4);
-        }
+    function pressPin(d) {
+      if (enteredPin.length >= 4) return;
+      enteredPin += d; updateDots();
+      if (enteredPin.length === 4) {
+        if (enteredPin === suitePin) {
+          setTimeout(function() {
+            document.getElementById('lockScreen').classList.add('hidden');
+            enteredPin = ''; updateDots();
+            startIntro();
+          }, 150);
+        } else { alert('Wrong PIN (Default: ' + suitePin + ')'); enteredPin = ''; updateDots(); }
       }
     }
-  }
-
-  function downloadPass() {
-    const a = document.createElement('a');
-    a.download = 'MM-Hotels-VIP-Pass.png';
-    a.href = document.getElementById('passCanvas').toDataURL('image/png');
-    a.click();
-  }
-
-  /* ================= NAVIGATION & BOOT ================= */
-  function switchPage(pageId) {
-    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-    document.getElementById('view-' + pageId).classList.add('active');
-    document.getElementById('nav-' + pageId).classList.add('active');
-    if (pageId === 'vitrine') renderPass();
-  }
-
-  (async function boot() {
-    await openVaultDB();
-    await initChime();
-    await renderMediaVault();
-    renderFolderTabs();
-    await renderFolderPhotos();
-    setDefaultVitrineArt();
-    renderPass();
-    start15SecondIntro();
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    }
-  })();
-</script>
-</body>
-</html>
