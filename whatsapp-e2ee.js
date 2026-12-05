@@ -105,7 +105,7 @@
     waSec.style.display = 'flex'; waSec.classList.add('active', 'wa-open');
     navBtn.classList.add('active');
     Reflect.set(unreadMap, activeRoom, 0); updateNavBadge();
-    renderSidebar(); renderMessages(); connectStream();
+    renderSidebar(); renderMessages(); connectStream(); flushOutbox();
   }
   navBtn.onclick = openWaPage;
 
@@ -221,6 +221,44 @@
   function setStore(r, map) { try { localStorage.setItem(storeKey(r), JSON.stringify(map)); } catch (e) {} }
   function fbRoomUrl(r) { return fbUrl + '/mmcc_e2ee/' + encodeURIComponent(roomCode) + '/' + encodeURIComponent(r); }
 
+  /* Persistent Offline Outbox Queue */
+  function getOutbox() { try { return JSON.parse(localStorage.getItem('mmcc_wa_outbox')) || new Array(); } catch (e) { return new Array(); } }
+  function setOutbox(arr) { try { localStorage.setItem('mmcc_wa_outbox', JSON.stringify(arr)); } catch (e) {} }
+
+  function enqueueOutbox(room, key, plainObj) {
+    var box = getOutbox();
+    box.push({ room: room, key: key, msg: plainObj });
+    setOutbox(box);
+  }
+
+  function flushOutbox() {
+    if (!fbUrl || !navigator.onLine) return;
+    var box = getOutbox();
+    if (!box.length) return;
+    var item = box.at(0);
+    encryptPayload(item.msg).then(function(cipherPkg) {
+      return fetch(fbRoomUrl(item.room) + '/msgs/' + item.key + '.json', {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cipherPkg)
+      });
+    }).then(function(res) {
+      if (!res || !res.ok) throw new Error('offline');
+      var map = getStore(item.room);
+      if (Reflect.get(map, item.key)) {
+        Reflect.get(map, item.key).queued = false;
+        setStore(item.room, map);
+        if (item.room === activeRoom) renderMessages();
+      }
+      var rest = getOutbox().slice(1);
+      setOutbox(rest);
+      if (rest.length) flushOutbox();
+    }).catch(function() {});
+  }
+
+  window.addEventListener('online', function() {
+    flushOutbox();
+    if (isWaVisible()) connectStream();
+  });
+
   function renderSidebar() {
     var list = document.getElementById('waRoomList'); list.innerHTML = '';
     rooms.forEach(function(rm) {
@@ -308,11 +346,12 @@
         })(m, b);
       }
       var meta = document.createElement('div'); meta.className = 'wa-meta';
-      var ticks = isMe ? (' <span style="color:' + (m.read ? '#fae696' : '#cbbd99') + ';font-weight:bold;">' + (m.read ? '✓✓' : '✓') + '</span>') : '';
+      var statusIcon = m.queued ? '🕒' : (m.read ? '✓✓' : '✓');
+      var ticks = isMe ? (' <span style="color:' + (m.read ? '#fae696' : '#cbbd99') + ';font-weight:bold;">' + statusIcon + '</span>') : '';
       meta.innerHTML = (m.time || '') + ticks;
       b.appendChild(meta);
       box.appendChild(b);
-      if (!isMe && !m.read && isWaVisible() && fbUrl) {
+      if (!isMe && !m.read && isWaVisible() && fbUrl && navigator.onLine) {
         m.read = true; setStore(activeRoom, map);
         fetch(fbRoomUrl(activeRoom) + '/msgs/' + k + '/read.json', { method: 'PUT', body: 'true' }).catch(function(){});
       }
@@ -325,13 +364,13 @@
     localStorage.setItem('mmcc_chat_alias', who);
     var k = 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
     plainObj.who = who; plainObj.dev = deviceId; plainObj.read = false;
+    plainObj.queued = (!fbUrl || !navigator.onLine);
     plainObj.time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     var map = getStore(activeRoom); Reflect.set(map, k, plainObj); setStore(activeRoom, map);
     renderMessages();
     if (fbUrl) {
-      encryptPayload(plainObj).then(function(cipherPkg) {
-        fetch(fbRoomUrl(activeRoom) + '/msgs/' + k + '.json', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cipherPkg) }).catch(function(){});
-      });
+      enqueueOutbox(activeRoom, k, plainObj);
+      flushOutbox();
     }
   }
 
@@ -355,9 +394,9 @@
   function connectStream() {
     if (fbStream) { fbStream.close(); fbStream = null; }
     var sb = document.getElementById('waSyncBtn');
-    sb.textContent = fbUrl ? '🟢 Live' : '🌐 Sync';
+    sb.textContent = fbUrl ? (navigator.onLine ? '🟢 Live' : '🕒 Offline') : '🌐 Sync';
     if (fbUrl) sb.classList.add('on'); else sb.classList.remove('on');
-    if (!fbUrl || isLockClosed()) return;
+    if (!fbUrl || isLockClosed() || !navigator.onLine) return;
     fbStream = new EventSource(fbRoomUrl(activeRoom) + '.json');
     fbStream.addEventListener('put', function(ev) {
       try {
@@ -366,8 +405,8 @@
           var rawMap = pkt.data.msgs, rKeys = Object.keys(rawMap);
           Promise.all(rKeys.map(function(k) {
             return decryptPayload(Reflect.get(rawMap, k)).then(function(dec) { return { k: k, dec: dec }; });
-          })).then(function(items) {
-            var clean = {};
+          }).then(function(items) {
+            var clean = getStore(activeRoom);
             items.forEach(function(it) { if (it.dec) Reflect.set(clean, it.k, it.dec); });
             setStore(activeRoom, clean); renderMessages();
           });
@@ -405,7 +444,9 @@
   document.getElementById('waSyncBtn').onclick = function() {
     var u = prompt('Firebase Realtime Database URL:', fbUrl);
     if (u === null) return;
-    fbUrl = u.trim().replace(/\/+$/, ''); localStorage.setItem('mmcc_fb_url', fbUrl); connectStream();
+    u = u.trim();
+    while (u.endsWith('/')) u = u.slice(0, -1);
+    fbUrl = u; localStorage.setItem('mmcc_fb_url', fbUrl); connectStream(); flushOutbox();
   };
   document.getElementById('waKeyBtn').onclick = function() {
     var k = prompt('Set Shared E2EE Passphrase (must match on both phones):', e2eeSecret);
@@ -417,7 +458,7 @@
   };
   document.getElementById('waTextIn').onkeydown = function(e) { if (e.key === 'Enter') document.getElementById('waSendBtn').click(); };
   document.getElementById('waTextIn').oninput = function() {
-    if (!fbUrl || isLockClosed()) return;
+    if (!fbUrl || isLockClosed() || !navigator.onLine) return;
     clearTimeout(typingTimer);
     fetch(fbRoomUrl(activeRoom) + '/typing.json', { method: 'PUT', body: JSON.stringify({ who: aliasEl.value.trim() || 'Member', dev: deviceId, at: Date.now() }) }).catch(function(){});
     typingTimer = setTimeout(function() { fetch(fbRoomUrl(activeRoom) + '/typing.json', { method: 'DELETE' }).catch(function(){}); }, 2200);
@@ -443,11 +484,6 @@
   document.getElementById('waClearBtn').onclick = function() {
     if (!confirm('Clear encrypted messages in #' + activeRoom + '?')) return;
     localStorage.removeItem(storeKey(activeRoom)); renderMessages();
-    if (fbUrl) fetch(fbRoomUrl(activeRoom) + '/msgs.json', { method: 'DELETE' }).catch(function(){});
+    if (fbUrl && navigator.onLine) fetch(fbRoomUrl(activeRoom) + '/msgs.json', { method: 'DELETE' }).catch(function(){});
   };
 })();
-  <script src="chat-widget.js"></script>
-  <script src="estate-hub.js"></script>
-  <script src="whatsapp-e2ee.js"></script>
-</body>
-
