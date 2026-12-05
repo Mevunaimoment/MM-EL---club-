@@ -1,5 +1,6 @@
 (function() {
-  var DEFAULT_FB_URL = '';
+   var DEFAULT_FB_URL = 'https://firebasedatabase.app';
+
   var roomCode = localStorage.getItem('mmcc_chat_code') || '1325';
   var e2eeSecret = localStorage.getItem('mmcc_e2ee_key') || 'MMCC-SOVEREIGN-2026';
   var fbUrl = localStorage.getItem('mmcc_fb_url') || DEFAULT_FB_URL;
