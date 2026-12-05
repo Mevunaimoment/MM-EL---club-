@@ -213,15 +213,26 @@ function renderStamp() {
   ctx.fillText(document.getElementById('stampText').value, c.width / 2, c.height - sz);
 }
 function dlCanvas(id, name) { var a = document.createElement('a'); a.download = name; a.href = document.getElementById(id).toDataURL('image/png'); a.click(); }
-function loadWp() {
-  var w = localStorage.getItem('mmcc_wp');
-  document.body.style.background = w ? 'linear-gradient(rgba(3,19,13,0.8),rgba(3,19,13,0.9)), url(' + w + ') center/cover fixed' : '#03130d';
+function loadSavedMp3() {
+  if (!audioDB) return;
+  audioDB.transaction('songs', 'readonly').objectStore('songs').get('lounge_mp3').onsuccess = function(e) {
+    var rec = e.target.result;
+    if (rec && rec.file) {
+      document.getElementById('audioBar').style.display = 'block';
+      document.getElementById('audioName').textContent = '🎵 ' + (rec.name || 'Saved Lounge Track');
+      document.getElementById('player').src = URL.createObjectURL(rec.file);
+    }
+  };
 }
-function setWp(inp) {
+function playAudio(inp) {
   var f = inp.files.item(0); if (!f) return;
-  var r = new FileReader(); r.onload = function(e) { try { localStorage.setItem('mmcc_wp', e.target.result); loadWp(); } catch (err) { alert('Image too large.'); } }; r.readAsDataURL(f);
+  document.getElementById('audioBar').style.display = 'block';
+  document.getElementById('audioName').textContent = '🎵 ' + f.name;
+  var p = document.getElementById('player'); p.src = URL.createObjectURL(f); p.play();
+  if (audioDB) {
+    audioDB.transaction('songs', 'readwrite').objectStore('songs').put({ file: f, name: f.name }, 'lounge_mp3');
+  }
 }
-function resetWp() { localStorage.removeItem('mmcc_wp'); 
 
 function loadWp() {
   if (!audioDB) return;
@@ -248,5 +259,5 @@ function resetWp() {
   }
 }
 var origDbSuccess = dbReq.onsuccess;
-dbReq.onsuccess = function(e) { origDbSuccess(e); loadWp(); };
+dbReq.onsuccess = function(e) { origDbSuccess(e); loadWp(); loadSavedMp3(); };
 drawPass(); renderStamp();
