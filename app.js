@@ -221,5 +221,32 @@ function setWp(inp) {
   var f = inp.files.item(0); if (!f) return;
   var r = new FileReader(); r.onload = function(e) { try { localStorage.setItem('mmcc_wp', e.target.result); loadWp(); } catch (err) { alert('Image too large.'); } }; r.readAsDataURL(f);
 }
-function resetWp() { localStorage.removeItem('mmcc_wp'); loadWp(); }
-loadWp(); drawPass(); renderStamp();
+function resetWp() { localStorage.removeItem('mmcc_wp'); 
+
+function loadWp() {
+  if (!audioDB) return;
+  audioDB.transaction('songs', 'readonly').objectStore('songs').get('app_wp').onsuccess = function(e) {
+    var blob = e.target.result;
+    document.body.style.background = blob
+      ? 'linear-gradient(rgba(3,19,13,0.78),rgba(3,19,13,0.9)), url(' + URL.createObjectURL(blob) + ') center/cover fixed'
+      : '#03130d';
+  };
+}
+function setWp(inp) {
+  var f = inp.files.item(0); if (!f) return;
+  if (audioDB) {
+    var tx = audioDB.transaction('songs', 'readwrite');
+    tx.objectStore('songs').put(f, 'app_wp');
+    tx.oncomplete = function() { loadWp(); inp.value = ''; };
+  }
+}
+function resetWp() {
+  if (audioDB) {
+    var tx = audioDB.transaction('songs', 'readwrite');
+    tx.objectStore('songs').delete('app_wp');
+    tx.oncomplete = function() { loadWp(); };
+  }
+}
+var origDbSuccess = dbReq.onsuccess;
+dbReq.onsuccess = function(e) { origDbSuccess(e); loadWp(); };
+drawPass(); renderStamp();
