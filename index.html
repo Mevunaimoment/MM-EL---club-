@@ -281,8 +281,6 @@
       ctx.fillText(document.getElementById('stampText').value, c.width / 2, c.height - sz);
     }
     function dlCanvas(id, name) { var a = document.createElement('a'); a.download = name; a.href = document.getElementById(id).toDataURL('image/png'); a.click(); }
-
-    /* Private Local Chat */
     function unlockChat() {
       var val = document.getElementById('chatCodeInput').value.trim();
       if (val === chatCode) {
@@ -331,8 +329,58 @@
     function clearChat() { if (confirm('Clear all local lounge messages?')) { localStorage.removeItem('mmcc_local_chat'); renderChat(); } }
     window.addEventListener('storage', function(e) { if (e.key === 'mmcc_local_chat' && chatUnlocked) renderChat(); });
 
-    /* 13 Departments */
     var defaultDepts = [
       { t: '01 · Sovereign Flagship', img: 'QR-3D-Emblem-Flagship-Couture-Square.png' },
       { t: '02 · Haute Couture & Bags', img: 'QR-3D-Emblem-Clothing-Bags-Square.png' },
       { t: "03 · M'M™ Home Interior", img: 'MMCC-3D-Pyramid-Emblem-Cutout.png' },
+      { t: "04 · M'M™ HOTELS .inc", img: 'QR-3D-Emblem-Flagship-Couture-VIP-Card.png' },
+      { t: '05 · High Jewelry', img: 'MMCC-3D-Pyramid-Emblem-Cutout.png' },
+      { t: '06 · Private Aviation', img: 'QR-3D-Emblem-RA109-Portal-Square.png' },
+      { t: '07 · Superyacht Marina', img: 'QR-3D-Emblem-RA109-Portal-VIP-Card.png' },
+      { t: '08 · Exotic Garage', img: 'MMCC-3D-Pyramid-Emblem-Cutout.png' },
+      { t: '09 · Royal Culinary', img: 'MMCC-3D-Pyramid-Emblem-Cutout.png' },
+      { t: '10 · Wellness Spa', img: 'MMCC-3D-Pyramid-Emblem-Cutout.png' },
+      { t: '11 · RA 109 Portal & Art', img: 'QR-3D-Emblem-RA109-Portal-Square.png' },
+      { t: '12 · Sovereign Vault', img: 'QR-3D-Emblem-Clothing-Bags-VIP-Card.png' },
+      { t: '13 · VIP Concierge', img: 'QR-3D-Emblem-Flagship-Couture-VIP-Card.png' }
+    ];
+    var savedPhotos = {};
+    try { savedPhotos = JSON.parse(localStorage.getItem('mmcc_dept_photos') || '{}'); } catch (e) {}
+    function saveCompressedPhoto(idx, file, imgEl) {
+      var reader = new FileReader();
+      reader.onload = function(ev) {
+        var temp = new Image();
+        temp.onload = function() {
+          var scale = Math.min(1, 520 / Math.max(temp.width, temp.height));
+          var cvs = document.createElement('canvas');
+          cvs.width = Math.round(temp.width * scale); cvs.height = Math.round(temp.height * scale);
+          cvs.getContext('2d').drawImage(temp, 0, 0, cvs.width, cvs.height);
+          var dataUrl = cvs.toDataURL('image/jpeg', 0.82);
+          imgEl.src = dataUrl; savedPhotos[idx] = dataUrl;
+          try { localStorage.setItem('mmcc_dept_photos', JSON.stringify(savedPhotos)); }
+          catch (err) { alert('Browser storage full. Try a smaller photo or reset defaults.'); }
+        };
+        temp.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+    function resetDeptPhotos() {
+      if (!confirm('Reset all 13 department photos back to default emblems?')) return;
+      localStorage.removeItem('mmcc_dept_photos'); savedPhotos = {}; renderDepts();
+    }
+    function renderDepts() {
+      var g = document.getElementById('deptGrid'); g.innerHTML = '';
+      defaultDepts.forEach(function(item, idx) {
+        var card = document.createElement('div'); card.className = 'box'; card.style.margin = '0';
+        var p = document.createElement('p'); p.style.color = '#fae696'; p.style.fontWeight = 'bold'; p.textContent = item.t;
+        var img = document.createElement('img'); img.className = 'prev'; img.src = savedPhotos[idx] || item.img; img.style.marginBottom = '8px';
+        var lbl = document.createElement('label'); lbl.className = 'btn'; lbl.textContent = '📷 Swap & Save Offline';
+        var inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.hidden = true;
+        inp.onchange = function() { if (inp.files.item(0)) saveCompressedPhoto(idx, inp.files.item(0), img); };
+        lbl.appendChild(inp); card.appendChild(p); card.appendChild(img); card.appendChild(lbl); g.appendChild(card);
+      });
+    }
+    renderDepts(); drawPass(); renderStamp();
+  </script>
+</body>
+</html>
