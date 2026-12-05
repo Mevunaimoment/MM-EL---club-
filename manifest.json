@@ -1,10 +1,10 @@
 {
-  "name": "M'M™ HOTELS .inc · VIP Suite Concierge & 360° Vitrine",
+  "name": "M'M™ HOTELS .inc · VIP Suite Concierge & Cinema",
   "short_name": "M'M™ HOTELS",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#03130d",
-  "theme_color": "#041710",
+  "theme_color": "#03130d",
   "icons": [
     {
       "src": "icon-192.png",
