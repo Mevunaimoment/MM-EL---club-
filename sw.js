@@ -1,17 +1,10 @@
-const CACHE_NAME = 'mmcc-clothing-bags-photo-folders-v8-network-first';
-const ASSETS = [
-  './',
-  './index.html',
-  './manifest.json',
-  './estate-wallpaper.jpg',
-  './icon-512.png',
-  './icon-192.png'
-];
+const CACHE_NAME = 'mm-hotels-concierge-vitrine-v1-network-first';
+const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(() => {})
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS).catch(() => {}))
   );
 });
 
@@ -24,15 +17,12 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
   event.respondWith(
     fetch(event.request)
-      .then((res) => {
-        if (res && res.status === 200 && res.type === 'basic') {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-        }
-        return res;
+      .then((response) => {
+        const clone = response.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        return response;
       })
       .catch(() => caches.match(event.request))
   );
