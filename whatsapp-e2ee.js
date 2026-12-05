@@ -446,3 +446,8 @@
     if (fbUrl) fetch(fbRoomUrl(activeRoom) + '/msgs.json', { method: 'DELETE' }).catch(function(){});
   };
 })();
+  <script src="chat-widget.js"></script>
+  <script src="estate-hub.js"></script>
+  <script src="whatsapp-e2ee.js"></script>
+</body>
+
