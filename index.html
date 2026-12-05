@@ -37,6 +37,7 @@
     .chat-log { max-height: 290px; overflow-y: auto; background: #020e09; border: 1px solid rgba(212,175,55,0.4); border-radius: 10px; padding: 10px; margin-bottom: 10px; }
     .chat-msg { background: #0a3324; border-left: 3px solid #d4af37; padding: 8px 10px; border-radius: 8px; margin-bottom: 8px; }
     .chat-meta { font-size: 0.68rem; color: #d4af37; margin-bottom: 3px; font-weight: bold; }
+    .chat-img { max-width: 100%; max-height: 210px; border-radius: 8px; border: 1px solid #d4af37; margin-top: 5px; display: block; }
   </style>
 </head>
 <body>
@@ -88,7 +89,7 @@
           <div class="box" style="margin:0;"><h2>🎬 Suite Cinema &amp; VIP Pass</h2><p>Run 3 video loops and generate your 3D Pyramid Crest VIP Pass.</p><button class="btn gold" onclick="showTab('suite')">Open Suite &amp; Pass ➔</button></div>
           <div class="box" style="margin:0;"><h2>✒️ 24K Gold Watermarker</h2><p>Stamp any photo with your brushed 24K gold Country Club crest.</p><button class="btn gold" onclick="showTab('stamp')">Open 24K Stamp ➔</button></div>
           <div class="box" style="margin:0;"><h2>🏛️ 13 Sovereign Departments</h2><p>Browse all 13 divisions and upload custom photos saved offline.</p><button class="btn gold" onclick="showTab('depts')">Explore 13 Depts ➔</button></div>
-          <div class="box" style="margin:0;"><h2>💬 Private Lounge Chat</h2><p>Code-protected local messaging salon for authorized suite members.</p><button class="btn gold" onclick="showTab('chat')">Enter VIP Chat ➔</button></div>
+          <div class="box" style="margin:0;"><h2>💬 Private Lounge Chat</h2><p>Code-protected local messaging &amp; photo salon for suite members.</p><button class="btn gold" onclick="showTab('chat')">Enter VIP Chat ➔</button></div>
         </div>
       </div>
     </section>
@@ -138,16 +139,18 @@
       <div id="chatRoom" class="box" style="display:none;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:6px;flex-wrap:wrap;">
           <h2 style="margin:0;">💬 Private Local Lounge Chat</h2>
-          <div style="display:flex;gap:6px;">
-            <button class="pill" onclick="setChatCode()">🔑 Set Code</button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="pill gold" onclick="exportChatTxt()">⬇ .TXT</button>
+            <button class="pill" onclick="setChatCode()">🔑 Code</button>
             <button class="pill" onclick="clearChat()">🗑 Clear</button>
             <button class="pill" onclick="lockChat()">🔒 Lock</button>
           </div>
         </div>
-        <p>Stored locally in your browser &amp; synced across open tabs on this device.</p>
+        <p>Share notes &amp; photos locally in your browser or export transcripts as a <code>.txt</code> file.</p>
         <div id="chatLog" class="chat-log"></div>
         <input type="text" id="chatAlias" value="SOVEREIGN MEMBER" placeholder="Your Member Name / Alias" />
-        <div style="display:flex;gap:8px;">
+        <div style="display:flex;gap:8px;align-items:center;">
+          <label class="btn" style="width:auto;padding:8px 12px;">📷<input type="file" accept="image/*" hidden onchange="sendChatPhoto(this)" /></label>
           <input type="text" id="chatMsgInput" placeholder="Write a private lounge note..." style="margin:0;" onkeydown="if(event.key==='Enter')sendChatMsg()" />
           <button class="btn gold" style="width:auto;padding:8px 16px;" onclick="sendChatMsg()">Send ➔</button>
         </div>
@@ -302,6 +305,11 @@
       if (next && next.length === 4 && !isNaN(next)) { chatCode = next; localStorage.setItem('mmcc_chat_code', next); alert('Chat code updated to ' + next); }
     }
     function getChatMsgs() { try { return JSON.parse(localStorage.getItem('mmcc_local_chat') || '[]'); } catch (e) { return []; } }
+    function saveChatMsgs(msgs) {
+      if (msgs.length > 80) msgs = msgs.slice(-80);
+      try { localStorage.setItem('mmcc_local_chat', JSON.stringify(msgs)); }
+      catch (err) { alert('Browser storage full. Export your .TXT transcript and clear old chat photos.'); }
+    }
     function renderChat() {
       var log = document.getElementById('chatLog'), msgs = getChatMsgs();
       log.innerHTML = '';
@@ -309,8 +317,16 @@
       msgs.forEach(function(m) {
         var row = document.createElement('div'); row.className = 'chat-msg';
         var meta = document.createElement('div'); meta.className = 'chat-meta'; meta.textContent = m.who + ' · ' + m.time;
-        var txt = document.createElement('div'); txt.style.fontSize = '0.82rem'; txt.textContent = m.text;
-        row.appendChild(meta); row.appendChild(txt); log.appendChild(row);
+        row.appendChild(meta);
+        if (m.text) {
+          var txt = document.createElement('div'); txt.style.fontSize = '0.82rem'; txt.textContent = m.text;
+          row.appendChild(txt);
+        }
+        if (m.img) {
+          var im = document.createElement('img'); im.className = 'chat-img'; im.src = m.img;
+          row.appendChild(im);
+        }
+        log.appendChild(row);
       });
       log.scrollTop = log.scrollHeight;
     }
@@ -322,9 +338,43 @@
       localStorage.setItem('mmcc_chat_alias', who);
       var msgs = getChatMsgs();
       msgs.push({ who: who, text: text, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
-      if (msgs.length > 100) msgs = msgs.slice(-100);
-      localStorage.setItem('mmcc_local_chat', JSON.stringify(msgs));
+      saveChatMsgs(msgs);
       inp.value = ''; renderChat();
+    }
+    function sendChatPhoto(inp) {
+      if (!chatUnlocked) return;
+      var file = inp.files.item(0); if (!file) return;
+      var who = document.getElementById('chatAlias').value.trim() || 'SOVEREIGN MEMBER';
+      localStorage.setItem('mmcc_chat_alias', who);
+      var reader = new FileReader();
+      reader.onload = function(ev) {
+        var temp = new Image();
+        temp.onload = function() {
+          var scale = Math.min(1, 440 / Math.max(temp.width, temp.height));
+          var cvs = document.createElement('canvas');
+          cvs.width = Math.round(temp.width * scale); cvs.height = Math.round(temp.height * scale);
+          cvs.getContext('2d').drawImage(temp, 0, 0, cvs.width, cvs.height);
+          var msgs = getChatMsgs();
+          msgs.push({ who: who, text: document.getElementById('chatMsgInput').value.trim(), img: cvs.toDataURL('image/jpeg', 0.78), time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+          saveChatMsgs(msgs);
+          document.getElementById('chatMsgInput').value = ''; inp.value = ''; renderChat();
+        };
+        temp.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+    function exportChatTxt() {
+      var msgs = getChatMsgs();
+      if (!msgs.length) return alert('No lounge messages to export yet.');
+      var lines = ["M'M™ HOTELS .inc · 13-DEPARTMENT COUNTRY CLUB.INC ®", 'PRIVATE LOUNGE CHAT TRANSCRIPT', '================================================', ''];
+      msgs.forEach(function(m) {
+        lines.push('[' + m.time + '] ' + m.who + ': ' + (m.text || '') + (m.img ? ' [Photo Attached]' : ''));
+      });
+      var blob = new Blob([lines.join('\r\n')], { type: 'text/plain;charset=utf-8' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'MMCC-Private-Lounge-Transcript.txt';
+      a.click();
     }
     function clearChat() { if (confirm('Clear all local lounge messages?')) { localStorage.removeItem('mmcc_local_chat'); renderChat(); } }
     window.addEventListener('storage', function(e) { if (e.key === 'mmcc_local_chat' && chatUnlocked) renderChat(); });
