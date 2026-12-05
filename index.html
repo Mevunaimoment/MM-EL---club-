@@ -394,3 +394,160 @@
     }
     function sendChatMsg() { if (!chatUnlocked) return; var inp = document.getElementById('chatMsgInput'), t = inp.value.trim(); if (t) { pushMsg({ text: t }); inp.value = ''; } }
     function sendQuick(msg) { if (chatUnlocked) pushMsg({ text: msg }); }
+    function sendChatPhoto(inp) {
+      if (!chatUnlocked) return;
+      var file = inp.files.item(0); if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function(ev) {
+        var temp = new Image();
+        temp.onload = function() {
+          var scale = Math.min(1, 440 / Math.max(temp.width, temp.height));
+          var cvs = document.createElement('canvas'); cvs.width = Math.round(temp.width * scale); cvs.height = Math.round(temp.height * scale);
+          cvs.getContext('2d').drawImage(temp, 0, 0, cvs.width, cvs.height);
+          pushMsg({ text: document.getElementById('chatMsgInput').value.trim(), img: cvs.toDataURL('image/jpeg', 0.78) });
+          document.getElementById('chatMsgInput').value = ''; inp.value = '';
+        };
+        temp.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+    function toggleVoiceRec() {
+      if (!chatUnlocked) return;
+      var btn = document.getElementById('recBtn');
+      if (!isRec) {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return alert('Microphone not supported.');
+        navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream) {
+          recChunks = []; mediaRec = new MediaRecorder(stream);
+          mediaRec.ondataavailable = function(e) { if (e.data.size > 0) recChunks.push(e.data); };
+          mediaRec.onstop = function() {
+            stream.getTracks().forEach(function(t) { t.stop(); });
+            var aid = 'memo_' + Date.now();
+            if (audioDB) audioDB.transaction('songs', 'readwrite').objectStore('songs').put(new Blob(recChunks, { type: 'audio/webm' }), aid);
+            pushMsg({ text: '🎙️ Sovereign Voice Memo', audioId: aid });
+          };
+          mediaRec.start(); isRec = true; btn.textContent = '⏹️'; btn.style.background = '#660d1e';
+        }).catch(function() { alert('Microphone permission denied.'); });
+      } else { mediaRec.stop(); isRec = false; btn.textContent = '🎙️'; btn.style.background = '#0a3324'; }
+    }
+    function exportChatTxt() {
+      var msgs = getChatMsgs(); if (!msgs.length) return alert('No messages to export.');
+      var lines = ["M'M™ HOTELS .inc · CHANNEL: #" + activeChannel, '================================================', ''];
+      msgs.forEach(function(m) { lines.push('[' + m.time + '] ' + m.who + ': ' + (m.text || '') + (m.img ? ' [Photo]' : '') + (m.audioId ? ' [Voice Memo]' : '')); });
+      var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/plain;charset=utf-8' }));
+      a.download = 'MMCC-' + activeChannel + '-Transcript.txt'; a.click();
+    }
+    function clearChat() { if (confirm('Clear all messages in #' + activeChannel + '?')) { localStorage.removeItem(chatKey()); pushToFirebase([]); renderChat(); } }
+    window.addEventListener('storage', function(e) { if (e.key === chatKey() && chatUnlocked) renderChat(); });
+
+    function updateSyncBadge() {
+      var btn = document.getElementById('fbSyncBtn'); if (!btn) return;
+      btn.textContent = fbUrl ? '🟢 Live ON' : '🌐 Live Sync';
+      if (fbUrl) btn.classList.add('gold'); else btn.classList.remove('gold');
+    }
+    function configureFirebase() {
+      var inp = prompt('Paste Firebase Realtime Database URL (leave blank for Local Offline mode):', fbUrl);
+      if (inp === null) return;
+      fbUrl = inp.trim().replace(/\/+$/, '');
+      if (fbUrl && fbUrl.indexOf('https://') !== 0) return alert('Enter a valid https:// Firebase URL.');
+      localStorage.setItem('mmcc_fb_url', fbUrl); updateSyncBadge();
+      if (fbUrl && chatUnlocked) { syncFromFirebase(); startFbPoll(); } else { clearInterval(fbPollTimer); }
+    }
+    function fbEndpoint() { return fbUrl + '/mmcc_rooms/' + encodeURIComponent(chatCode) + '/' + encodeURIComponent(activeChannel) + '.json'; }
+    function pushToFirebase(msgs) { if (fbUrl) fetch(fbEndpoint(), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(msgs) }).catch(function(){}); }
+    function syncFromFirebase() {
+      if (!fbUrl || !chatUnlocked) return;
+      fetch(fbEndpoint()).then(function(r) { return r.json(); }).then(function(data) {
+        if (Array.isArray(data) && JSON.stringify(data) !== (localStorage.getItem(chatKey()) || '[]')) {
+          localStorage.setItem(chatKey(), JSON.stringify(data)); renderChat();
+        }
+      }).catch(function(){});
+    }
+    function startFbPoll() { clearInterval(fbPollTimer); if (fbUrl) fbPollTimer = setInterval(syncFromFirebase, 3500); }
+
+    function loadWp() {
+      var w = localStorage.getItem('mmcc_wp');
+      document.body.style.background = w ? 'linear-gradient(rgba(3,19,13,0.8),rgba(3,19,13,0.9)), url(' + w + ') center/cover fixed' : '#03130d';
+    }
+    function setWp(inp) {
+      var f = inp.files.item(0); if (!f) return;
+      var r = new FileReader();
+      r.onload = function(e) { try { localStorage.setItem('mmcc_wp', e.target.result); loadWp(); } catch (err) { alert('Image too large for storage.'); } };
+      r.readAsDataURL(f);
+    }
+    function resetWp() { localStorage.removeItem('mmcc_wp'); loadWp(); }
+    loadWp();
+
+    function exportSuiteJson() {
+      var payload = {
+        vipGuest: localStorage.getItem('mmcc_vip_guest') || '', vipSuite: localStorage.getItem('mmcc_vip_suite') || '',
+        deptPhotos: savedPhotos, wallpaper: localStorage.getItem('mmcc_wp') || '',
+        chats: {
+          'Royal-Lobby': JSON.parse(localStorage.getItem('mmcc_chat_Royal-Lobby') || '[]'),
+          'Aviation-Marina': JSON.parse(localStorage.getItem('mmcc_chat_Aviation-Marina') || '[]'),
+          'Haute-Couture': JSON.parse(localStorage.getItem('mmcc_chat_Haute-Couture') || '[]'),
+          'High-Jewelry': JSON.parse(localStorage.getItem('mmcc_chat_High-Jewelry') || '[]')
+        }
+      };
+      var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(payload)], { type: 'application/json' }));
+      a.download = 'MMCC-Sovereign-Suite-Backup.json'; a.click();
+    }
+    function importSuiteJson(inp) {
+      var file = inp.files.item(0); if (!file) return;
+      var r = new FileReader();
+      r.onload = function(ev) {
+        try {
+          var d = JSON.parse(ev.target.result);
+          if (typeof d.vipGuest === 'string') { localStorage.setItem('mmcc_vip_guest', d.vipGuest); document.getElementById('guestName').value = d.vipGuest; }
+          if (typeof d.vipSuite === 'string') { localStorage.setItem('mmcc_vip_suite', d.vipSuite); document.getElementById('suiteNo').value = d.vipSuite; }
+          if (d.wallpaper) { localStorage.setItem('mmcc_wp', d.wallpaper); loadWp(); }
+          if (d.deptPhotos) { savedPhotos = d.deptPhotos; localStorage.setItem('mmcc_dept_photos', JSON.stringify(savedPhotos)); renderDepts(); }
+          if (d.chats) { Object.keys(d.chats).forEach(function(ch) { localStorage.setItem('mmcc_chat_' + ch, JSON.stringify(d.chats[ch])); }); if (chatUnlocked) renderChat(); }
+          drawPass(); alert('Backup restored!');
+        } catch (err) { alert('Invalid JSON file.'); }
+      };
+      r.readAsText(file);
+    }
+
+    var defaultDepts = [
+      { t: '01 · Sovereign Flagship', img: 'QR-3D-Emblem-Flagship-Couture-Square.png' },
+      { t: '02 · Haute Couture & Bags', img: 'QR-3D-Emblem-Clothing-Bags-Square.png' },
+      { t: "03 · M'M™ Home Interior", img: 'MMCC-3D-Pyramid-Emblem-Cutout.png' },
+      { t: "04 · M'M™ HOTELS .inc", img: 'QR-3D-Emblem-Flagship-Couture-VIP-Card.png' },
+      { t: '05 · High Jewelry', img: 'MMCC-3D-Pyramid-Emblem-Cutout.png' },
+      { t: '06 · Private Aviation', img: 'QR-3D-Emblem-RA109-Portal-Square.png' },
+      { t: '07 · Superyacht Marina', img: 'QR-3D-Emblem-RA109-Portal-VIP-Card.png' },
+      { t: '08 · Exotic Garage', img: 'MMCC-3D-Pyramid-Emblem-Cutout.png' },
+      { t: '09 · Royal Culinary', img: 'MMCC-3D-Pyramid-Emblem-Cutout.png' },
+      { t: '10 · Wellness Spa', img: 'MMCC-3D-Pyramid-Emblem-Cutout.png' },
+      { t: '11 · RA 109 Portal & Art', img: 'QR-3D-Emblem-RA109-Portal-Square.png' },
+      { t: '12 · Sovereign Vault', img: 'QR-3D-Emblem-Clothing-Bags-VIP-Card.png' },
+      { t: '13 · VIP Concierge', img: 'QR-3D-Emblem-Flagship-Couture-VIP-Card.png' }
+    ];
+    var savedPhotos = {};
+    try { savedPhotos = JSON.parse(localStorage.getItem('mmcc_dept_photos') || '{}'); } catch (e) {}
+    function saveCompressedPhoto(idx, file, imgEl) {
+      var reader = new FileReader();
+      reader.onload = function(ev) {
+        var temp = new Image();
+        temp.onload = function() {
+          var scale = Math.min(1, 520 / Math.max(temp.width, temp.height));
+          var cvs = document.createElement('canvas'); cvs.width = Math.round(temp.width * scale); cvs.height = Math.round(temp.height * scale);
+          cvs.getContext('2d').drawImage(temp, 0, 0, cvs.width, cvs.height);
+          var dataUrl = cvs.toDataURL('image/jpeg', 0.82);
+          imgEl.src = dataUrl; savedPhotos[idx] = dataUrl;
+          try { localStorage.setItem('mmcc_dept_photos', JSON.stringify(savedPhotos)); }
+          catch (err) { alert('Browser storage full. Try a smaller photo or reset defaults.'); }
+        };
+        temp.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+    function resetDeptPhotos() {
+      if (!confirm('Reset all 13 department photos back to default emblems?')) return;
+      localStorage.removeItem('mmcc_dept_photos'); savedPhotos = {}; renderDepts();
+    }
+    function renderDepts() {
+      var g = document.getElementById('deptGrid'); g.innerHTML = '';
+      defaultDepts.forEach(function(item, idx) {
+        var card = document.createElement('div'); card.className = 'box'; card.style.margin = '0';
+        var p = document.createElement('p'); p.style.color = '#fae696'; p.style.fontWeight = 'bold'; p.textContent = item.t;
