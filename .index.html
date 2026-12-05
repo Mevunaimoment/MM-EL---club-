@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>M'M™ HOTELS .inc · 13-Department Country Club.inc ®</title>
+  <style>
+    :root {
+      --bg: #03130d; --card: #072419; --crimson: #660d1e;
+      --gold: #d4af37; --bright: #fae696; --txt: #fbf7ee; --muted: #cbbd99;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Georgia, serif; }
+    body { background: var(--bg); color: var(--txt); padding-bottom: 70px; }
+    header {
+      position: sticky; top: 0; z-index: 20; background: #020e09;
+      border-bottom: 1px solid var(--gold); padding: 12px 16px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .title { color: var(--bright); font-weight: bold; font-size: 0.95rem; }
+    .sub { color: var(--muted); font-size: 0.65rem; }
+    .pill {
+      background: var(--crimson); border: 1px solid var(--gold); color: var(--bright);
+      padding: 6px 11px; border-radius: 999px; font-size: 0.72rem; cursor: pointer;
+    }
+    .pill.gold { background: var(--gold); color: #04150e; font-weight: bold; }
+    main { max-width: 900px; margin: 0 auto; padding: 14px; }
+    .box {
+      background: var(--card); border: 1px solid rgba(212,175,55,0.45);
+      border-radius: 14px; padding: 14px; margin-bottom: 14px;
+    }
+    h2 { color: var(--bright); font-size: 1rem; margin-bottom: 8px; }
+    p { color: var(--muted); font-size: 0.8rem; margin-bottom: 10px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      flex: 1; min-width: 100px; padding: 9px 12px; border-radius: 8px;
+      border: 1px solid var(--gold); background: #0a3324; color: var(--bright);
+      font-size: 0.75rem; cursor: pointer; text-align: center; display: block;
+    }
+    .btn.gold { background: var(--gold); color: #04150e; font-weight: bold; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+    video, img.preview {
+      width: 100%; height: 165px; background: #010805;
+      border-radius: 10px; border: 1px solid rgba(212,175,55,0.35); object-fit: cover;
+    }
+    input[type="text"] {
+      width: 100%; padding: 8px; border-radius: 8px; border: 1px solid var(--gold);
+      background: #020e09; color: var(--txt); margin-bottom: 8px;
+    }
+    canvas { width: 100%; max-width: 520px; border-radius: 10px; border: 1px solid var(--gold); }
+    .tab { display: none; } .tab.active { display: block; }
+    nav {
+      position: fixed; bottom: 0; left: 0; right: 0; height: 56px;
+      background: #020e09; border-top: 1px solid var(--gold);
+      display: flex; justify-content: space-around; align-items: center;
+    }
+    nav button { background: none; border: none; color: var(--muted); font-size: 0.75rem; cursor: pointer; }
+    nav button.active { color: var(--bright); font-weight: bold; }
+    #lockScreen {
+      position: fixed; inset: 0; z-index: 999;
+      background: radial-gradient(circle at top, #0d4530 0%, #03130d 65%, #2b050c 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 20px; text-align: center;
+    }
+    #lockScreen.hidden { display: none; }
+    .pin-pad { display: grid; grid-template-columns: repeat(3, 68px); gap: 10px; margin-top: 14px; }
+    .pin-key {
+      height: 52px; border-radius: 12px; border: 1px solid var(--gold);
+      background: #072419; color: var(--bright); font-size: 1.15rem; font-weight: bold; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="lockScreen">
+    <div style="font-size:1.15rem; color:var(--bright); font-weight:bold; letter-spacing:1.5px;">M'M™ HOTELS .inc</div>
+    <div style="font-size:0.72rem; color:var(--muted); letter-spacing:1px; margin-bottom:14px;">13-DEPARTMENT COUNTRY CLUB.INC ®</div>
+    <h2 style="margin-bottom:4px;">🔐 Sovereign Suite Lock</h2>
+    <p>Enter 4-Digit Suite PIN to Open (Default: 1325)</p>
+    <div id="pinDots" style="font-size:1.5rem; letter-spacing:10px; color:var(--bright); margin:6px 0;">○ ○ ○ ○</div>
+    <div class="pin-pad">
+      <button class="pin-key" onclick="pressPin('1')">1</button>
+      <button class="pin-key" onclick="pressPin('2')">2</button>
+      <button class="pin-key" onclick="pressPin('3')">3</button>
+      <button class="pin-key" onclick="pressPin('4')">4</button>
+      <button class="pin-key" onclick="pressPin('5')">5</button>
+      <button class="pin-key" onclick="pressPin('6')">6</button>
+      <button class="pin-key" onclick="pressPin('7')">7</button>
+      <button class="pin-key" onclick="pressPin('8')">8</button>
+      <button class="pin-key" onclick="pressPin('9')">9</button>
+      <button class="pin-key" style="font-size:0.7rem;" onclick="setCustomPin()">SET PIN</button>
+      <button class="pin-key" onclick="pressPin('0')">0</button>
+      <button class="pin-key" onclick="backspacePin()">⌫</button>
+    </div>
+  </div>
+
+  <header>
+    <div>
+      <div class="title">M'M™ HOTELS .inc</div>
+      <div class="sub">13-DEPARTMENT COUNTRY CLUB.INC ®</div>
+    </div>
+    <div class="row" style="flex:0;">
+      <label class="pill gold">🎵 MP3<input type="file" accept="audio/*" hidden onchange="playAudio(this)" /></label>
+      <button class="pill" onclick="lockApp()">🔐 Lock</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="audioBar" class="box" style="display:none;">
+      <p id="audioName" style="color:var(--bright); margin-bottom:6px;">Now Playing</p>
+      <audio id="player" controls loop style="width:100%; height:36px;"></audio>
+    </div>
+
+    <section id="tab-suite" class="tab active">
+      <div class="box">
+        <h2>🎬 3 Sovereign Video Screens</h2>
+        <div class="grid">
+          <div>
+            <p>Screen 01 · Royal Lobby</p>
+            <video id="v1" controls loop playsinline></video>
+            <label class="btn gold" style="margin-top:6px;">Load Video<input type="file" accept="video/*" hidden onchange="loadVid(1,this)" /></label>
+          </div>
+          <div>
+            <p>Screen 02 · Jewelry Vitrine</p>
+            <video id="v2" controls loop playsinline></video>
+            <label class="btn gold" style="margin-top:6px;">Load Video<input type="file" accept="video/*" hidden onchange="loadVid(2,this)" /></label>
+          </div>
+          <div>
+            <p>Screen 03 · Jet &amp; Yacht</p>
+            <video id="v3" controls loop playsinline></video>
+            <label class="btn gold" style="margin-top:6px;">Load Video<input type="file" accept="video/*" hidden onchange="loadVid(3,this)" /></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="box">
+        <h2>🪪 VIP Suite Pass Generator</h2>
+        <input type="text" id="guestName" value="SOVEREIGN VIP GUEST" oninput="drawPass()" />
+        <input type="text" id="suiteNo" value="SUITE N° 404 · ROYAL PENTHOUSE" oninput="drawPass()" />
+        <canvas id="passCanvas" width="640" height="340"></canvas>
+        <div class="row" style="margin-top:8px;">
+          <button class="btn gold" onclick="downloadCanvas('passCanvas','VIP-Suite-Pass.png')">⬇ Download Pass PNG</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-stamp" class="tab">
+      <div class="box">
+        <h2>✒️ 24K Gold Photo Watermarker</h2>
+        <p>Upload any photo to stamp it with your 24K gold Country Club crest.</p>
+        <input type="text" id="stampText" value="13-DEPARTMENT COUNTRY CLUB.INC ®" oninput="renderStamp()" />
+        <label class="btn gold" style="margin-bottom:10px;">📷 Choose Photo to Stamp<input type="file" accept="image/*" hidden onchange="loadStampPhoto(this)" /></label>
+        <canvas id="stampCanvas" width="640" height="400"></canvas>
+        <div class="row" style="margin-top:8px;">
+          <button class="btn gold" onclick="downloadCanvas('stampCanvas','MMCC-24K-Stamped.png')">⬇ Download Stamped PNG</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-depts" class="tab">
+      <div class="box">
+        <h2>🏛️ 13-Department Country Club.inc ®</h2>
+        <p>Tap any department card to upload a custom cover photo.</p>
+        <div class="grid">
+          <div class="box" style="margin:0;"><p style="color:var(--bright);font-weight:bold;">01 · Sovereign Flagship</p><img id="d1" class="preview" style="display:none;margin-bottom:8px;" /><label class="btn">📷 Add Photo<input type="file" accept="image/*" hidden onchange="setDeptImg(1,this)" /></label></div>
+          <div class="box" style="margin:0;"><p style="color:var(--bright);font-weight:bold;">02 · Haute Couture &amp; Atelier</p><img id="d2" class="preview" style="display:none;margin-bottom:8px;" /><label class="btn">📷 Add Photo<input type="file" accept="image/*" hidden onchange="setDeptImg(2,this)" /></label></div>
+          <div class="box" style="margin:0;"><p style="color:var(--bright);font-weight:bold;">03 · M'M™ Home Interior, Inc.</p><img id="d3" class="preview" style="display:none;margin-bottom:8px;" /><label class="btn">📷 Add Photo<input type="file" accept="image/*" hidden onchange="setDeptImg(3,this)" /></label></div>
+          <div class="box" style="margin:0;"><p style="color:var(--bright);font-weight:bold;">04 · M'M™ HOTELS .inc</p><img id="d4" class="preview" style="display:none;margin-bottom:8px;" /><label class="btn">📷 Add Photo<input type="file" accept="image/*" hidden onchange="setDeptImg(4,this)" /></label></div>
+          <div class="box" style="margin:0;"><p style="color:var(--bright);font-weight:bold;">05 · High Jewelry &amp; Horology</p><img id="d5" class="preview" style="display:none;margin-bottom:8px;" /><label class="btn">📷 Add Photo<input type="file" accept="image/*" hidden onchange="setDeptImg(5,this)" /></label></div>
