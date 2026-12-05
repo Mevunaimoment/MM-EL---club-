@@ -22,11 +22,11 @@
     .btn.gold { background: #d4af37; color: #04150e; font-weight: bold; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
     video, img.prev { width: 100%; height: 165px; background: #020b08; border-radius: 10px; border: 1px solid #d4af37; object-fit: contain; padding: 4px; }
-    input[type="text"] { width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #d4af37; background: #020e09; color: #fbf7ee; margin-bottom: 8px; }
+    input[type="text"], input[type="password"] { width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #d4af37; background: #020e09; color: #fbf7ee; margin-bottom: 8px; }
     canvas { width: 100%; max-width: 520px; border-radius: 10px; border: 1px solid #d4af37; }
     .tab { display: none; } .tab.active { display: block; }
     nav { position: fixed; bottom: 0; left: 0; right: 0; height: 54px; background: #020e09; border-top: 1px solid #d4af37; display: flex; justify-content: space-around; align-items: center; }
-    nav button { background: none; border: none; color: #cbbd99; font-size: 0.72rem; cursor: pointer; }
+    nav button { background: none; border: none; color: #cbbd99; font-size: 0.7rem; cursor: pointer; }
     nav button.active { color: #fae696; font-weight: bold; }
     .overlay { position: fixed; inset: 0; background: radial-gradient(circle at top, #0d4530 0%, #03130d 65%, #2b050c 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center; }
     .overlay.hidden { display: none; }
@@ -34,6 +34,9 @@
     .key { height: 50px; border-radius: 12px; border: 1px solid #d4af37; background: #072419; color: #fae696; font-size: 1.15rem; font-weight: bold; cursor: pointer; }
     .bar-wrap { width: min(300px, 82vw); height: 6px; background: rgba(255,255,255,0.15); border-radius: 999px; overflow: hidden; margin: 14px 0; }
     .bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #946f14, #fae696); transition: width 0.25s linear; }
+    .chat-log { max-height: 290px; overflow-y: auto; background: #020e09; border: 1px solid rgba(212,175,55,0.4); border-radius: 10px; padding: 10px; margin-bottom: 10px; }
+    .chat-msg { background: #0a3324; border-left: 3px solid #d4af37; padding: 8px 10px; border-radius: 8px; margin-bottom: 8px; }
+    .chat-meta { font-size: 0.68rem; color: #d4af37; margin-bottom: 3px; font-weight: bold; }
   </style>
 </head>
 <body>
@@ -85,6 +88,7 @@
           <div class="box" style="margin:0;"><h2>🎬 Suite Cinema &amp; VIP Pass</h2><p>Run 3 video loops and generate your 3D Pyramid Crest VIP Pass.</p><button class="btn gold" onclick="showTab('suite')">Open Suite &amp; Pass ➔</button></div>
           <div class="box" style="margin:0;"><h2>✒️ 24K Gold Watermarker</h2><p>Stamp any photo with your brushed 24K gold Country Club crest.</p><button class="btn gold" onclick="showTab('stamp')">Open 24K Stamp ➔</button></div>
           <div class="box" style="margin:0;"><h2>🏛️ 13 Sovereign Departments</h2><p>Browse all 13 divisions and upload custom photos saved offline.</p><button class="btn gold" onclick="showTab('depts')">Explore 13 Depts ➔</button></div>
+          <div class="box" style="margin:0;"><h2>💬 Private Lounge Chat</h2><p>Code-protected local messaging salon for authorized suite members.</p><button class="btn gold" onclick="showTab('chat')">Enter VIP Chat ➔</button></div>
         </div>
       </div>
     </section>
@@ -124,15 +128,42 @@
         <div id="deptGrid" class="grid"></div>
       </div>
     </section>
+    <section id="tab-chat" class="tab">
+      <div id="chatGate" class="box" style="text-align:center;">
+        <h2>🔐 Private Member Lounge Chat</h2>
+        <p>Enter your 4-digit Member Chat Code to access local messages (Default: 1325).</p>
+        <input type="password" id="chatCodeInput" maxlength="4" placeholder="Enter 4-digit code" style="max-width:200px;text-align:center;letter-spacing:6px;margin:0 auto 10px;display:block;" />
+        <button class="btn gold" style="max-width:200px;margin:0 auto;" onclick="unlockChat()">Unlock Lounge Chat ➔</button>
+      </div>
+      <div id="chatRoom" class="box" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:6px;flex-wrap:wrap;">
+          <h2 style="margin:0;">💬 Private Local Lounge Chat</h2>
+          <div style="display:flex;gap:6px;">
+            <button class="pill" onclick="setChatCode()">🔑 Set Code</button>
+            <button class="pill" onclick="clearChat()">🗑 Clear</button>
+            <button class="pill" onclick="lockChat()">🔒 Lock</button>
+          </div>
+        </div>
+        <p>Stored locally in your browser &amp; synced across open tabs on this device.</p>
+        <div id="chatLog" class="chat-log"></div>
+        <input type="text" id="chatAlias" value="SOVEREIGN MEMBER" placeholder="Your Member Name / Alias" />
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="chatMsgInput" placeholder="Write a private lounge note..." style="margin:0;" onkeydown="if(event.key==='Enter')sendChatMsg()" />
+          <button class="btn gold" style="width:auto;padding:8px 16px;" onclick="sendChatMsg()">Send ➔</button>
+        </div>
+      </div>
+    </section>
   </main>
   <nav>
     <button id="btn-welcome" class="active" onclick="showTab('welcome')">🏛️ Welcome</button>
-    <button id="btn-suite" onclick="showTab('suite')">🎬 Suite &amp; Pass</button>
-    <button id="btn-stamp" onclick="showTab('stamp')">✒️ 24K Stamp</button>
-    <button id="btn-depts" onclick="showTab('depts')">📂 13 Depts</button>
+    <button id="btn-suite" onclick="showTab('suite')">🎬 Suite</button>
+    <button id="btn-stamp" onclick="showTab('stamp')">✒️ Stamp</button>
+    <button id="btn-depts" onclick="showTab('depts')">📂 Depts</button>
+    <button id="btn-chat" onclick="showTab('chat')">💬 Chat</button>
   </nav>
   <script>
     var suitePin = localStorage.getItem('mmcc_pin') || '1325', enteredPin = '';
+    var chatCode = localStorage.getItem('mmcc_chat_code') || '1325', chatUnlocked = false;
     var introTimer = null, chimeAudio = new Audio(), customChime = '';
     var crestImg = new Image();
     crestImg.onload = function() { drawPass(); };
@@ -142,6 +173,8 @@
     var savedSuite = localStorage.getItem('mmcc_vip_suite');
     if (savedGuest !== null) document.getElementById('guestName').value = savedGuest;
     if (savedSuite !== null) document.getElementById('suiteNo').value = savedSuite;
+    var savedAlias = localStorage.getItem('mmcc_chat_alias');
+    if (savedAlias !== null) document.getElementById('chatAlias').value = savedAlias;
 
     function updateDots() {
       var s = '';
@@ -162,7 +195,7 @@
       }
     }
     function backPin() { enteredPin = enteredPin.slice(0, -1); updateDots(); }
-    function lockApp() { closeIntro(); enteredPin = ''; updateDots(); document.getElementById('lockScreen').classList.remove('hidden'); }
+    function lockApp() { closeIntro(); lockChat(); enteredPin = ''; updateDots(); document.getElementById('lockScreen').classList.remove('hidden'); }
     function setCustomPin() {
       if (prompt('Current 4-digit PIN:') !== suitePin) return alert('Incorrect PIN');
       var n = prompt('New 4-digit PIN:');
@@ -205,6 +238,7 @@
       document.querySelectorAll('nav button').forEach(function(el) { el.classList.remove('active'); });
       document.getElementById('tab-' + t).classList.add('active');
       document.getElementById('btn-' + t).classList.add('active');
+      if (t === 'chat' && chatUnlocked) renderChat();
     }
     function playAudio(inp) {
       var f = inp.files.item(0); if (!f) return;
@@ -247,58 +281,58 @@
       ctx.fillText(document.getElementById('stampText').value, c.width / 2, c.height - sz);
     }
     function dlCanvas(id, name) { var a = document.createElement('a'); a.download = name; a.href = document.getElementById(id).toDataURL('image/png'); a.click(); }
+
+    /* Private Local Chat */
+    function unlockChat() {
+      var val = document.getElementById('chatCodeInput').value.trim();
+      if (val === chatCode) {
+        chatUnlocked = true;
+        document.getElementById('chatCodeInput').value = '';
+        document.getElementById('chatGate').style.display = 'none';
+        document.getElementById('chatRoom').style.display = 'block';
+        renderChat();
+      } else { alert('Invalid Lounge Chat Code (Default: ' + chatCode + ')'); }
+    }
+    function lockChat() {
+      chatUnlocked = false;
+      document.getElementById('chatGate').style.display = 'block';
+      document.getElementById('chatRoom').style.display = 'none';
+    }
+    function setChatCode() {
+      if (prompt('Enter current 4-digit Chat Code:') !== chatCode) return alert('Incorrect code.');
+      var next = prompt('Enter new 4-digit Chat Code:');
+      if (next && next.length === 4 && !isNaN(next)) { chatCode = next; localStorage.setItem('mmcc_chat_code', next); alert('Chat code updated to ' + next); }
+    }
+    function getChatMsgs() { try { return JSON.parse(localStorage.getItem('mmcc_local_chat') || '[]'); } catch (e) { return []; } }
+    function renderChat() {
+      var log = document.getElementById('chatLog'), msgs = getChatMsgs();
+      log.innerHTML = '';
+      if (!msgs.length) { log.innerHTML = '<p style="text-align:center;margin:20px 0;">No private lounge messages yet.</p>'; return; }
+      msgs.forEach(function(m) {
+        var row = document.createElement('div'); row.className = 'chat-msg';
+        var meta = document.createElement('div'); meta.className = 'chat-meta'; meta.textContent = m.who + ' · ' + m.time;
+        var txt = document.createElement('div'); txt.style.fontSize = '0.82rem'; txt.textContent = m.text;
+        row.appendChild(meta); row.appendChild(txt); log.appendChild(row);
+      });
+      log.scrollTop = log.scrollHeight;
+    }
+    function sendChatMsg() {
+      if (!chatUnlocked) return;
+      var inp = document.getElementById('chatMsgInput'), text = inp.value.trim();
+      if (!text) return;
+      var who = document.getElementById('chatAlias').value.trim() || 'SOVEREIGN MEMBER';
+      localStorage.setItem('mmcc_chat_alias', who);
+      var msgs = getChatMsgs();
+      msgs.push({ who: who, text: text, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+      if (msgs.length > 100) msgs = msgs.slice(-100);
+      localStorage.setItem('mmcc_local_chat', JSON.stringify(msgs));
+      inp.value = ''; renderChat();
+    }
+    function clearChat() { if (confirm('Clear all local lounge messages?')) { localStorage.removeItem('mmcc_local_chat'); renderChat(); } }
+    window.addEventListener('storage', function(e) { if (e.key === 'mmcc_local_chat' && chatUnlocked) renderChat(); });
+
+    /* 13 Departments */
     var defaultDepts = [
       { t: '01 · Sovereign Flagship', img: 'QR-3D-Emblem-Flagship-Couture-Square.png' },
       { t: '02 · Haute Couture & Bags', img: 'QR-3D-Emblem-Clothing-Bags-Square.png' },
       { t: "03 · M'M™ Home Interior", img: 'MMCC-3D-Pyramid-Emblem-Cutout.png' },
-      { t: "04 · M'M™ HOTELS .inc", img: 'QR-3D-Emblem-Flagship-Couture-VIP-Card.png' },
-      { t: '05 · High Jewelry', img: 'MMCC-3D-Pyramid-Emblem-Cutout.png' },
-      { t: '06 · Private Aviation', img: 'QR-3D-Emblem-RA109-Portal-Square.png' },
-      { t: '07 · Superyacht Marina', img: 'QR-3D-Emblem-RA109-Portal-VIP-Card.png' },
-      { t: '08 · Exotic Garage', img: 'MMCC-3D-Pyramid-Emblem-Cutout.png' },
-      { t: '09 · Royal Culinary', img: 'MMCC-3D-Pyramid-Emblem-Cutout.png' },
-      { t: '10 · Wellness Spa', img: 'MMCC-3D-Pyramid-Emblem-Cutout.png' },
-      { t: '11 · RA 109 Portal & Art', img: 'QR-3D-Emblem-RA109-Portal-Square.png' },
-      { t: '12 · Sovereign Vault', img: 'QR-3D-Emblem-Clothing-Bags-VIP-Card.png' },
-      { t: '13 · VIP Concierge', img: 'QR-3D-Emblem-Flagship-Couture-VIP-Card.png' }
-    ];
-    var savedPhotos = {};
-    try { savedPhotos = JSON.parse(localStorage.getItem('mmcc_dept_photos') || '{}'); } catch (e) {}
-    function saveCompressedPhoto(idx, file, imgEl) {
-      var reader = new FileReader();
-      reader.onload = function(ev) {
-        var temp = new Image();
-        temp.onload = function() {
-          var scale = Math.min(1, 520 / Math.max(temp.width, temp.height));
-          var cvs = document.createElement('canvas');
-          cvs.width = Math.round(temp.width * scale); cvs.height = Math.round(temp.height * scale);
-          cvs.getContext('2d').drawImage(temp, 0, 0, cvs.width, cvs.height);
-          var dataUrl = cvs.toDataURL('image/jpeg', 0.82);
-          imgEl.src = dataUrl; savedPhotos[idx] = dataUrl;
-          try { localStorage.setItem('mmcc_dept_photos', JSON.stringify(savedPhotos)); }
-          catch (err) { alert('Browser storage full. Try a smaller photo or reset defaults.'); }
-        };
-        temp.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-    function resetDeptPhotos() {
-      if (!confirm('Reset all 13 department photos back to default emblems?')) return;
-      localStorage.removeItem('mmcc_dept_photos'); savedPhotos = {}; renderDepts();
-    }
-    function renderDepts() {
-      var g = document.getElementById('deptGrid'); g.innerHTML = '';
-      defaultDepts.forEach(function(item, idx) {
-        var card = document.createElement('div'); card.className = 'box'; card.style.margin = '0';
-        var p = document.createElement('p'); p.style.color = '#fae696'; p.style.fontWeight = 'bold'; p.textContent = item.t;
-        var img = document.createElement('img'); img.className = 'prev'; img.src = savedPhotos[idx] || item.img; img.style.marginBottom = '8px';
-        var lbl = document.createElement('label'); lbl.className = 'btn'; lbl.textContent = '📷 Swap & Save Offline';
-        var inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.hidden = true;
-        inp.onchange = function() { if (inp.files.item(0)) saveCompressedPhoto(idx, inp.files.item(0), img); };
-        lbl.appendChild(inp); card.appendChild(p); card.appendChild(img); card.appendChild(lbl); g.appendChild(card);
-      });
-    }
-    renderDepts(); drawPass(); renderStamp();
-  </script>
-</body>
-</html>
