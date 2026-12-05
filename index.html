@@ -543,11 +543,7 @@
       reader.readAsDataURL(file);
     }
     function resetDeptPhotos() {
-      if (!confirm('Reset all 13 department photos back to default emblems?')) return;
-      localStorage.removeItem('mmcc_dept_photos'); savedPhotos = {}; renderDepts();
-    }
-    function renderDepts() {
-      var g = document.getElementById('deptGrid'); g.innerHTML = '';
-      defaultDepts.forEach(function(item, idx) {
-        var card = document.createElement('div'); card.className = 'box'; card.style.margin = '0';
-        var p = document.createElement('p'); p.style.color = '#fae696'; p.style.fontWeight = 'bold'; p.textContent = item.t;
+    renderDepts(); drawPass(); renderStamp();
+  </script>
+</body>
+</html>
