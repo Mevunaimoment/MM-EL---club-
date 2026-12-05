@@ -301,3 +301,22 @@
       };
       reader.readAsText(file);
     }
+<div class="box" style="text-align:center;">
+  <h2>🖼️ Wallpaper</h2>
+  <div style="display:flex;gap:8px;max-width:420px;margin:0 auto;">
+    <label class="btn gold" style="flex:1;">📷 Change Wallpaper<input type="file" accept="image/*" hidden onchange="setWp(this)" /></label>
+    <button class="btn" style="flex:1;" onclick="resetWp()">↺ Default</button>
+  </div>
+</div>
+function loadWp() {
+  var w = localStorage.getItem('mmcc_wp');
+  document.body.style.background = w ? 'linear-gradient(rgba(3,19,13,0.8),rgba(3,19,13,0.9)), url(' + w + ') center/cover fixed' : '#03130d';
+}
+function setWp(inp) {
+  var f = inp.files.item(0); if (!f) return;
+  var r = new FileReader();
+  r.onload = function(e) { localStorage.setItem('mmcc_wp', e.target.result); loadWp(); };
+  r.readAsDataURL(f);
+}
+function resetWp() { localStorage.removeItem('mmcc_wp'); loadWp(); }
+loadWp();
