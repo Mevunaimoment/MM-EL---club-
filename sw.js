@@ -1,26 +1,53 @@
-const CACHE_NAME = 'mm-hotels-suite-vault-v3-network-first';
-const ASSETS = ['./', './index.html', './manifest.json'];
+var CACHE_NAME = 'mmcc-hotels-offline-v1';
+var ASSETS = new Array(
+  './',
+  './index.html',
+  './app.js',
+  './chat.js',
+  './whatsapp-e2ee.js',
+  './MMCC-3D-Pyramid-Emblem-Cutout.png',
+  './QR-3D-Emblem-Flagship-Couture-Square.png',
+  './QR-3D-Emblem-Clothing-Bags-Square.png',
+  './QR-3D-Emblem-Flagship-Couture-VIP-Card.png',
+  './QR-3D-Emblem-RA109-Portal-Square.png',
+  './QR-3D-Emblem-RA109-Portal-VIP-Card.png',
+  './QR-3D-Emblem-Clothing-Bags-VIP-Card.png'
+);
 
-self.addEventListener('install', (e) => {
+self.addEventListener('install', function(e) {
   self.skipWaiting();
-  e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS).catch(() => {})));
-});
-
-self.addEventListener('activate', (e) => {
   e.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
+    caches.open(CACHE_NAME).then(function(cache) {
+      return Promise.all(ASSETS.map(function(url) {
+        return cache.add(url).catch(function() {});
+      }));
+    })
   );
 });
 
-self.addEventListener('fetch', (e) => {
+self.addEventListener('activate', function(e) {
+  e.waitUntil(
+    caches.keys().then(function(keys) {
+      return Promise.all(keys.map(function(k) {
+        if (k !== CACHE_NAME) return caches.delete(k);
+      }));
+    }).then(function() { return self.clients.claim(); })
+  );
+});
+
+self.addEventListener('fetch', function(e) {
+  if (e.request.method !== 'GET') return;
+  if (e.request.url.indexOf('firebase') !== -1) return;
   e.respondWith(
-    fetch(e.request)
-      .then((res) => {
-        const clone = res.clone();
-        caches.open(CACHE_NAME).then((c) => c.put(e.request, clone));
+    caches.match(e.request).then(function(cached) {
+      var netFetch = fetch(e.request).then(function(res) {
+        if (res && res.status === 200) {
+          var copy = res.clone();
+          caches.open(CACHE_NAME).then(function(cache) { cache.put(e.request, copy); });
+        }
         return res;
-      })
-      .catch(() => caches.match(e.request))
+      }).catch(function() { return cached; });
+      return cached || netFetch;
+    })
   );
 });
